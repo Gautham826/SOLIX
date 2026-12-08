@@ -16,6 +16,14 @@ from app.services.market import export_price
 router = APIRouter(prefix="/meter", tags=["Meter Data"])
 
 
+@router.delete("/data")
+def clear_data(db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    """Delete all of this user's meter readings (only their own), so they can start fresh."""
+    n = db.query(MeterData).filter(MeterData.user_id == user.id).delete(synchronize_session=False)
+    db.commit()
+    return {"message": f"{n} records deleted", "deleted": n}
+
+
 @router.post("/upload-csv")
 async def upload_csv(background: BackgroundTasks, file: UploadFile = File(...), db: Session = Depends(get_db),
                      user: User = Depends(get_current_user)):

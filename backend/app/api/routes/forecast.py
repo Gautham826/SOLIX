@@ -1,4 +1,8 @@
+import csv
+import io
+
 from fastapi import APIRouter, Depends
+from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
@@ -16,6 +20,25 @@ router = APIRouter(prefix="/forecast", tags=["Forecasting"])
 def daily_forecast(days: int = 7, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
     df, _, weather = context(db, user)
     return fs.forecast_daily(df, now_ist(), max(1, min(days, 30)), weather)
+
+
+@router.get("/csv")
+def forecast_csv(days: int = 30, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    """Day-by-day forecast for the next `days` days (max 30) as a CSV download."""
+    df, settings, weather = context(db, user)
+    rows = fs.forecast_daily(df, now_ist(), max(1, min(days, 30)), weather)
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(["date", "predicted_solar_kwh", "predicted_consumption_kwh", "surplus_kwh", "deficit_kwh",
+                "confidence_pct", "peak_load_hour", "peak_load_kw", "avg_cloud_cover_pct"])
+    for r in rows:
+        diff = r["predicted_solar"] - r["predicted_load"]
+        w.writerow([r["forecast_date"], r["predicted_solar"], r["predicted_load"], round(max(diff, 0), 2), round(max(-diff, 0), 2),
+                    round(r["confidence"] * 100), r["peak_load_hour"], r["peak_load_kw"],
+                    "" if r["avg_cloud"] is None else r["avg_cloud"]])
+    name = f"solix-forecast-{len(rows)}-days.csv"
+    return StreamingResponse(iter([buf.getvalue()]), media_type="text/csv",
+                             headers={"Content-Disposition": f'attachment; filename="{name}"'})
 
 
 @router.get("/hourly")

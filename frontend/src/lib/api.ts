@@ -131,6 +131,23 @@ export const fetchMarket = () => getJson<Market>("/market/");
 export const fetchAnalytics = () => getJson<any>("/analytics/");
 export const fetchReport = (period: string) => getJson<any>(`/reports/summary?period=${period}`);
 
+export async function downloadForecastCsv(days = 30) {
+  const res = await apiFetch(`/forecast/csv?days=${days}`);
+  if (!res.ok) throw new Error("Could not download the forecast");
+  const url = URL.createObjectURL(await res.blob());
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `solix-forecast-${days}-days.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+export async function clearMeterData() {
+  const res = await apiFetch("/meter/data", { method: "DELETE" });
+  if (!res.ok) throw new Error("Could not clear the data");
+  return res.json() as Promise<{ message: string; deleted: number }>;
+}
+
 export async function downloadReportCsv(period: string) {
   const res = await apiFetch(`/reports/csv?period=${period}`);
   if (!res.ok) throw new Error("Could not download the report");

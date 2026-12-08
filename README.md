@@ -21,9 +21,11 @@ Built by **Team NexaGrid**.
 |---|---|
 | `demo@solix.in` | `Solix@2026` |
 
-The demo account already holds **90 days of hourly meter data** (a 5 kW home system), so every
-page shows real results straight away. You can also **register your own account** and upload
-`backend/sample_meter_data_90days.csv` (also downloadable on the page) on the **Data Ingestion** page.
+The demo account starts **empty**. Open **Data Ingestion**, click **Download sample CSV** (90 days of
+hourly data for a 5 kW home, also in `backend/sample_meter_data_90days.csv`) and upload it. SOLIX stores it,
+trains the forecast and calculates your surplus; every page then fills with results, and you can download a
+**30-day forecast CSV**. **Clear my data** empties your account so you can upload again. You can also
+**register your own account**.
 
 > The backend runs on Render's free plan. It sleeps after 15 minutes without visits, so the
 > **first** request can take about a minute. After that it is fast.

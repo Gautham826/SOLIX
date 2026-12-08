@@ -1,9 +1,9 @@
 "use client";
 import { useRef, useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, Database, Download, Loader2, BrainCircuit, Coins, ArrowRight } from "lucide-react";
+import { CheckCircle2, Database, Download, Loader2, BrainCircuit, Coins, ArrowRight, Trash2, FileDown } from "lucide-react";
 import { Bar, CartesianGrid, ComposedChart, Legend, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { fetchMeterSummary, fetchAccuracy, fetchSurplus, fetchDaily } from "@/lib/api";
+import { fetchMeterSummary, fetchAccuracy, fetchSurplus, fetchDaily, downloadForecastCsv, clearMeterData } from "@/lib/api";
 import { useApi, fmt, inr } from "@/lib/useApi";
 import { GlassCard, Empty, chartColors } from "@/components/sx/ui";
 import { PageHero } from "@/components/sx/PageHero";
@@ -16,6 +16,19 @@ export default function IngestionPage() {
   // Bumped after every successful upload, so everything below re-reads the database.
   const [version, setVersion] = useState(0);
   const resultsRef = useRef<HTMLDivElement>(null);
+  const [busy, setBusy] = useState<"" | "csv" | "clear">("");
+  const [note, setNote] = useState<string | null>(null);
+  const getForecastCsv = async () => {
+    setBusy("csv"); setNote(null);
+    try { await downloadForecastCsv(30); } catch (e: any) { setNote(e?.message ?? "Download failed"); }
+    setBusy("");
+  };
+  const clearAll = async () => {
+    if (!window.confirm("Delete all meter data stored for your account? You can upload a CSV again afterwards.")) return;
+    setBusy("clear"); setNote(null);
+    try { const r = await clearMeterData(); setNote(r.message); setVersion((v) => v + 1); } catch (e: any) { setNote(e?.message ?? "Could not clear"); }
+    setBusy("");
+  };
   const onUploaded = () => {
     setVersion((v) => v + 1);
     setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 600);
@@ -50,7 +63,14 @@ export default function IngestionPage() {
           <Download className="h-4 w-4 text-secondary" /> Download sample CSV (90 days, 5 kW home)
         </a>
         <span className="text-sm text-on-surface-variant">Columns: timestamp, consumption_kwh, solar_generation_kwh</span>
+        {(sum.data?.records ?? 0) > 0 && (
+          <button onClick={clearAll} disabled={busy !== ""}
+            className="ml-auto inline-flex items-center gap-2 rounded-xl border border-error/30 px-4 py-2.5 text-sm font-medium text-error hover:bg-error/10 disabled:opacity-50">
+            {busy === "clear" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />} Clear my data
+          </button>
+        )}
       </div>
+      {note && <p className="text-sm text-on-surface-variant">{note}</p>}
 
       <IngestionSection embedded onUploaded={onUploaded} />
 
@@ -97,6 +117,10 @@ export default function IngestionPage() {
               )}
             </div>
             <div className="mt-4 flex flex-wrap gap-3">
+              <button onClick={getForecastCsv} disabled={busy !== "" || !acc.data}
+                className="inline-flex items-center gap-2 rounded-xl bg-tertiary px-4 py-2.5 text-sm font-medium text-on-tertiary disabled:opacity-50">
+                {busy === "csv" ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileDown className="h-4 w-4" />} Download 30-day forecast (CSV)
+              </button>
               <Link href="/dashboard" className="inline-flex items-center gap-1 rounded-xl bg-secondary px-4 py-2.5 text-sm font-medium text-on-secondary">Open dashboard <ArrowRight className="h-4 w-4" /></Link>
               <Link href="/sell" className="inline-flex items-center gap-1 rounded-xl border border-white/10 px-4 py-2.5 text-sm font-medium text-on-surface">Sell your surplus <ArrowRight className="h-4 w-4" /></Link>
             </div>

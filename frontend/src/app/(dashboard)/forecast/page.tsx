@@ -1,5 +1,7 @@
 "use client";
-import { fetchHourlyForecast, fetchAccuracy, fetchWeather } from "@/lib/api";
+import { useState } from "react";
+import { FileDown, Loader2 } from "lucide-react";
+import { fetchHourlyForecast, fetchAccuracy, fetchWeather, downloadForecastCsv } from "@/lib/api";
 import { useApi, fmt } from "@/lib/useApi";
 import { PageHero } from "@/components/sx/PageHero";
 import ForecastSection from "@/components/sections/ForecastSection";
@@ -9,6 +11,7 @@ export default function ForecastPage() {
   const acc = useApi(fetchAccuracy).data;
   const w = useApi(fetchWeather).data;
   const next24 = hourly.reduce((a, h) => a + h.predicted_solar, 0);
+  const [busy, setBusy] = useState(false);
 
   return (
     <>
@@ -24,6 +27,12 @@ export default function ForecastPage() {
           ...(acc ? [{ label: "Trained on", value: `${acc.trained_on_hours.toLocaleString("en-IN")} hours`, tone: "text-on-surface" }] : []),
         ]}
       />
+      {hourly.length > 0 && (
+        <button onClick={async () => { setBusy(true); try { await downloadForecastCsv(30); } finally { setBusy(false); } }} disabled={busy}
+          className="inline-flex w-fit items-center gap-2 rounded-xl bg-tertiary px-4 py-2.5 text-sm font-medium text-on-tertiary disabled:opacity-50">
+          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileDown className="h-4 w-4" />} Download 30-day forecast (CSV)
+        </button>
+      )}
       <ForecastSection embedded />
     </>
   );
