@@ -13,7 +13,7 @@ Built by **Team NexaGrid**.
 | | Link |
 |---|---|
 | Website | https://solix-black.vercel.app |
-| API (docs) | https://solix-swys.onrender.com/docs |
+| API (docs) | https://solix-backend-madg.onrender.com/docs |
 
 ### 🔑 Demo login
 
