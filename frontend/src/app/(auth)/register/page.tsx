@@ -1,8 +1,17 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Zap } from "lucide-react";
+import { ArrowRight, Loader2, Home, Store, Factory } from "lucide-react";
 import { registerUser } from "@/lib/api";
+import AuthShell, { AuthField, apiError } from "@/components/sx/AuthShell";
+import { cn } from "@/lib/utils";
+
+const roles = [
+  { value: "household", label: "Household", icon: Home },
+  { value: "msme", label: "MSME", icon: Store },
+  { value: "factory", label: "Factory", icon: Factory },
+];
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -10,7 +19,7 @@ export default function RegisterPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  async function handleRegister(e: any) {
+  async function handleRegister(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
     setError("");
@@ -18,9 +27,9 @@ export default function RegisterPage() {
       const data = await registerUser(form);
       if (data.id) {
         router.push("/login");
-      } else {
-        setError(data.detail || "Registration failed");
+        return;
       }
+      setError(apiError(data.detail, "Registration failed"));
     } catch {
       setError("Could not connect to server");
     }
@@ -28,93 +37,30 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-900 flex items-center justify-center p-4">
-      <div className="w-full max-w-md">
-        <div className="flex items-center justify-center gap-3 mb-8">
-          <div className="w-10 h-10 bg-yellow-400 rounded-xl flex items-center justify-center">
-            <Zap className="w-6 h-6 text-slate-900" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold text-yellow-400">SOLIX</h1>
-            <p className="text-xs text-slate-400">Energy Intelligence Platform</p>
+    <AuthShell title="Create account" subtitle="Join SOLIX to start optimising your energy"
+      footer={<>Already have an account? <Link href="/login" className="font-semibold text-primary hover:underline">Sign in</Link></>}>
+      {error && <div className="mb-6 rounded-xl border border-error/30 bg-error-container/20 px-4 py-3 text-sm text-error">{error}</div>}
+      <form onSubmit={handleRegister} className="space-y-5">
+        <AuthField label="Full name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Arun Kumar" required autoComplete="name" />
+        <AuthField label="Email" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="arun@nexagrid.in" required autoComplete="email" />
+        <AuthField label="Password" type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} placeholder="••••••••" required autoComplete="new-password" />
+        <div className="flex flex-col gap-2">
+          <span className="ml-1 text-xs font-semibold uppercase tracking-wider text-on-surface-variant">I am a</span>
+          <div className="grid grid-cols-3 gap-3">
+            {roles.map(({ value, label, icon: Icon }) => (
+              <button type="button" key={value} onClick={() => setForm({ ...form, role: value })}
+                className={cn("flex flex-col items-center gap-2 rounded-xl border p-3 text-sm font-semibold transition-all",
+                  form.role === value ? "border-primary/60 bg-primary/15 text-primary" : "border-white/10 bg-surface-container-lowest/60 text-on-surface-variant hover:border-white/20")}>
+                <Icon className="h-5 w-5" /> {label}
+              </button>
+            ))}
           </div>
         </div>
-
-        <div className="bg-slate-800 rounded-2xl p-8 shadow-xl border border-slate-700">
-          <h2 className="text-xl font-bold text-white mb-1">Create account</h2>
-          <p className="text-slate-400 text-sm mb-6">Join SOLIX to start optimising your energy</p>
-
-          {error && (
-            <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm rounded-lg px-4 py-3 mb-4">
-              {error}
-            </div>
-          )}
-
-          <form onSubmit={handleRegister} className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-slate-300 mb-1.5">Full Name</label>
-              <input
-                type="text"
-                value={form.name}
-                onChange={(e) => setForm({ ...form, name: e.target.value })}
-                placeholder="Arun Kumar"
-                required
-                className="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-4 py-2.5 text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:border-transparent"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-slate-300 mb-1.5">Email</label>
-              <input
-                type="email"
-                value={form.email}
-                onChange={(e) => setForm({ ...form, email: e.target.value })}
-                placeholder="arun@nexagrid.in"
-                required
-                className="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-4 py-2.5 text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:border-transparent"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-slate-300 mb-1.5">Password</label>
-              <input
-                type="password"
-                value={form.password}
-                onChange={(e) => setForm({ ...form, password: e.target.value })}
-                placeholder="••••••••"
-                required
-                className="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-4 py-2.5 text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:border-transparent"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-slate-300 mb-1.5">User Type</label>
-              <select
-                value={form.role}
-                onChange={(e) => setForm({ ...form, role: e.target.value })}
-                className="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400"
-              >
-                <option value="household">Household</option>
-                <option value="msme">MSME</option>
-                <option value="factory">Factory</option>
-              </select>
-            </div>
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full bg-yellow-400 hover:bg-yellow-300 text-slate-900 font-semibold py-2.5 rounded-lg text-sm transition-colors disabled:opacity-50 mt-2"
-            >
-              {loading ? "Creating account..." : "Create Account"}
-            </button>
-          </form>
-
-          <p className="text-center text-slate-400 text-sm mt-6">
-            Already have an account?{" "}
-            <a href="/login" className="text-yellow-400 hover:text-yellow-300 font-medium">
-              Sign in
-            </a>
-          </p>
-        </div>
-      </div>
-    </div>
+        <button type="submit" disabled={loading}
+          className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-secondary-container py-3.5 font-semibold text-on-secondary-container shadow-[0_0_20px_rgba(254,195,0,0.3)] transition-all hover:opacity-90 active:scale-[0.98] disabled:opacity-50">
+          {loading ? <><Loader2 className="h-4 w-4 animate-spin" /> Creating account…</> : <>Create Account <ArrowRight className="h-4 w-4" /></>}
+        </button>
+      </form>
+    </AuthShell>
   );
 }
-

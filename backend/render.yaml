@@ -4,14 +4,18 @@ services:
     env: python
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
     envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      # Set the real values in the Render dashboard (Environment tab), never in this file.
       - key: DATABASE_URL
         sync: false
       - key: SECRET_KEY
-        value: solix-secret-key-2026-nexagrid
+        generateValue: true
       - key: ALGORITHM
         value: HS256
       - key: ACCESS_TOKEN_EXPIRE_MINUTES
-        value: 30
-      - key: OPENWEATHER_API_KEY
-        value: bda410e8ba4a4c380a207d0e7fe6f591
+        value: "1440"
+      - key: FRONTEND_ORIGINS
+        value: https://solix-black.vercel.app,http://localhost:3000

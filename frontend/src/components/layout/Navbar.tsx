@@ -1,92 +1,85 @@
 "use client";
-import { Bell, User, Sun } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { fetchWeather } from "@/lib/api";
+import { usePathname, useRouter } from "next/navigation";
+import { Bell, CloudSun, LogOut, Sun, Zap } from "lucide-react";
+import { fetchSurplus, fetchWeather, logout, type Weather } from "@/lib/api";
+import { navItems } from "./nav";
 
 export default function Navbar() {
   const [userName, setUserName] = useState("User");
-  const [weather, setWeather] = useState<any>(null);
+  const [weather, setWeather] = useState<Weather | null>(null);
+  const [generated, setGenerated] = useState<number | null>(null);
   const router = useRouter();
+  const pathname = usePathname();
+  const title = navItems.find((i) => pathname.startsWith(i.href))?.title ?? "SOLIX";
 
   useEffect(() => {
-  const stored = localStorage.getItem("solix_user");
-  if (stored) {
     try {
-      const user = JSON.parse(stored);
-      setUserName(user.name);
+      const stored = localStorage.getItem("solix_user");
+      if (stored) setUserName(JSON.parse(stored).name || "User");
     } catch {}
-  }
-  fetchWeather()
-      .then((data) => {
-        console.log("Weather data:", data);
-        setWeather(data);
-      })
-      .catch((err) => console.error("Weather error:", err));
+    fetchWeather().then(setWeather).catch(() => setWeather({ available: false, city: "Chennai" }));
+    fetchSurplus()
+      .then((s) => setGenerated(s.solar_generated))
+      .catch(() => {});
   }, []);
 
   function handleLogout() {
-    localStorage.removeItem("solix_token");
-    localStorage.removeItem("solix_user");
-    document.cookie = "solix_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
+    logout();
     router.push("/login");
   }
 
+  const initials = userName
+    .split(" ")
+    .map((p) => p[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+
   return (
-    <header className="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-6">
-      <div>
-        <h2 className="text-lg font-semibold text-slate-800">
-          Good Morning, {userName} ☀️
-        </h2>
-        <p className="text-xs text-slate-500">
-          Solar Output: Optimal • Grid: Stable
-        </p>
+    <header className="sticky top-0 z-40 flex items-center justify-between gap-4 border-b border-white/10 bg-[#06122c]/35 px-4 py-4 backdrop-blur-md md:px-10">
+      <div className="flex min-w-0 items-center gap-4">
+        <span className="flex items-center gap-2 font-display text-2xl font-bold tracking-tight text-white lg:hidden"><span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#fec300]"><Zap className="h-4 w-4 fill-[#3f2e00] text-[#3f2e00]" /></span>SOLIX</span>
+        <div className="hidden h-6 w-px bg-outline-variant/30 lg:hidden sm:block" />
+        <h2 className="truncate font-display text-xl font-semibold text-on-surface md:text-2xl">{title}</h2>
       </div>
 
       <div className="flex items-center gap-3">
-
-        {/* Weather Widget */}
-        {weather && weather.main ? (
-          <div className="flex items-center gap-2 bg-blue-50 px-3 py-1.5 rounded-full">
-            <Sun className="w-4 h-4 text-yellow-500" />
-            <span className="text-sm font-medium text-blue-700">
-              {Math.round(weather.main.temp)}°C • {weather.weather[0].description}
-            </span>
-          </div>
-        ) : (
-          <div className="flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-full">
-            <Sun className="w-4 h-4 text-slate-400" />
-            <span className="text-sm text-slate-500">Loading weather...</span>
-          </div>
-        )}
-
-        {/* Solar Generated */}
-        <div className="flex items-center gap-1 bg-green-50 px-3 py-1.5 rounded-full">
-          <Sun className="w-4 h-4 text-yellow-500" />
-          <span className="text-sm font-medium text-green-700">18.4 kWh Generated</span>
+        <div className="hidden items-center gap-2 rounded-full border border-white/5 bg-surface-container-high px-4 py-2 md:flex">
+          <CloudSun className="h-4 w-4 text-secondary" />
+          <span className="text-sm font-medium capitalize">
+            {weather === null
+              ? "Weather…"
+              : weather.available
+              ? `${Math.round(weather.temperature ?? 0)}°C • ${weather.description} • ${weather.city}`
+              : `${weather.city} • weather offline`}
+          </span>
         </div>
-
-        {/* Notifications */}
-        <Button variant="ghost" size="icon" className="relative">
-          <Bell className="w-5 h-5" />
-          <Badge className="absolute -top-1 -right-1 w-4 h-4 p-0 flex items-center justify-center text-xs bg-red-500">
-            3
-          </Badge>
-        </Button>
-
-        {/* Logout */}
-        <button
-          onClick={handleLogout}
-          className="flex items-center gap-2 px-3 py-1.5 text-sm text-slate-600 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
-        >
-          <User className="w-4 h-4" />
-          Logout
+        <div className="hidden items-center gap-2 rounded-full border border-tertiary/20 bg-tertiary/10 px-4 py-2 xl:flex">
+          <Sun className="h-4 w-4 text-tertiary" />
+          <span className="text-sm font-medium text-tertiary">
+            {generated !== null ? `${generated} kWh Generated` : "— kWh"}
+          </span>
+        </div>
+        <button className="relative p-2 text-on-surface-variant transition-colors hover:text-primary" aria-label="Notifications">
+          <Bell className="h-5 w-5" />
+          <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-error" />
         </button>
-
+        <div className="flex items-center gap-3 rounded-full border border-outline-variant/30 bg-surface-container py-1.5 pl-1.5 pr-2">
+          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#fec300] text-xs font-bold text-[#3f2e00]">
+            {initials}
+          </div>
+          <span className="hidden text-sm font-semibold text-on-surface sm:inline">{userName}</span>
+          <button
+            onClick={handleLogout}
+            className="rounded-full p-1.5 text-on-surface-variant transition-colors hover:bg-error/10 hover:text-error"
+            title="Logout"
+            aria-label="Logout"
+          >
+            <LogOut className="h-4 w-4" />
+          </button>
+        </div>
       </div>
     </header>
   );
 }
-

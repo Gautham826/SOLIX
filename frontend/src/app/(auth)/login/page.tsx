@@ -1,8 +1,10 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Zap } from "lucide-react";
+import { ArrowRight, Loader2 } from "lucide-react";
 import { loginUser } from "@/lib/api";
+import AuthShell, { AuthField, apiError } from "@/components/sx/AuthShell";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -11,7 +13,7 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  async function handleLogin(e: any) {
+  async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
     setError("");
@@ -20,11 +22,11 @@ export default function LoginPage() {
       if (data.access_token) {
         localStorage.setItem("solix_token", data.access_token);
         localStorage.setItem("solix_user", JSON.stringify(data.user));
-        document.cookie = `solix_token=${data.access_token}; path=/`;
+        document.cookie = `solix_token=${data.access_token}; path=/; SameSite=Lax`;
         router.push("/dashboard");
-      } else {
-        setError(data.detail || "Invalid credentials");
+        return;
       }
+      setError(apiError(data.detail, "Invalid credentials"));
     } catch {
       setError("Could not connect to server");
     }
@@ -32,80 +34,17 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-900 flex items-center justify-center p-4">
-      <div className="w-full max-w-md">
-        {/* Logo */}
-        <div className="flex items-center justify-center gap-3 mb-8">
-          <div className="w-10 h-10 bg-yellow-400 rounded-xl flex items-center justify-center">
-            <Zap className="w-6 h-6 text-slate-900" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold text-yellow-400">SOLIX</h1>
-            <p className="text-xs text-slate-400">Energy Intelligence Platform</p>
-          </div>
-        </div>
-
-        {/* Card */}
-        <div className="bg-slate-800 rounded-2xl p-8 shadow-xl border border-slate-700">
-          <h2 className="text-xl font-bold text-white mb-1">Welcome back</h2>
-          <p className="text-slate-400 text-sm mb-6">Sign in to your SOLIX account</p>
-
-          {error && (
-            <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm rounded-lg px-4 py-3 mb-4">
-              {error}
-            </div>
-          )}
-
-          <form onSubmit={handleLogin} className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-slate-300 mb-1.5">
-                Email
-              </label>
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="arun@nexagrid.in"
-                required
-                className="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-4 py-2.5 text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:border-transparent"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-slate-300 mb-1.5">
-                Password
-              </label>
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                required
-                className="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-4 py-2.5 text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:border-transparent"
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full bg-yellow-400 hover:bg-yellow-300 text-slate-900 font-semibold py-2.5 rounded-lg text-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed mt-2"
-            >
-              {loading ? "Signing in..." : "Sign In"}
-            </button>
-          </form>
-
-          <p className="text-center text-slate-400 text-sm mt-6">
-            Don't have an account?{" "}
-            <a href="/register" className="text-yellow-400 hover:text-yellow-300 font-medium">
-              Register here
-            </a>
-          </p>
-        </div>
-
-        <p className="text-center text-slate-600 text-xs mt-6">
-          SOLIX v1.0 • NexaGrid 
-        </p>
-      </div>
-    </div>
+    <AuthShell title="Welcome back" subtitle="Sign in to your SOLIX dashboard"
+      footer={<>Don&apos;t have an account? <Link href="/register" className="font-semibold text-primary hover:underline">Create one</Link></>}>
+      {error && <div className="mb-6 rounded-xl border border-error/30 bg-error-container/20 px-4 py-3 text-sm text-error">{error}</div>}
+      <form onSubmit={handleLogin} className="space-y-5">
+        <AuthField label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" required autoComplete="email" />
+        <AuthField label="Password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" required autoComplete="current-password" />
+        <button type="submit" disabled={loading}
+          className="glow-indigo mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3.5 font-semibold text-on-primary transition-all hover:opacity-90 active:scale-[0.98] disabled:opacity-50">
+          {loading ? <><Loader2 className="h-4 w-4 animate-spin" /> Signing in…</> : <>Sign In <ArrowRight className="h-4 w-4" /></>}
+        </button>
+      </form>
+    </AuthShell>
   );
 }
-

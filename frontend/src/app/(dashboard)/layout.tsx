@@ -1,20 +1,20 @@
 import Sidebar from "@/components/layout/Sidebar";
 import Navbar from "@/components/layout/Navbar";
+import MobileNav from "@/components/layout/MobileNav";
+import SkyBand from "@/components/layout/SkyBand";
 
-export default function DashboardLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-screen bg-slate-50">
+    <div className="theme-app grid-bg min-h-screen bg-background text-on-surface">
       <Sidebar />
-      <div className="flex-1 flex flex-col">
+      <div className="relative flex min-h-screen flex-col lg:ml-64">
+        <SkyBand />
         <Navbar />
-        <main className="flex-1 p-6 overflow-auto">
+        <main className="relative z-10 mx-auto w-full max-w-[1280px] flex-1 space-y-6 px-4 pb-28 pt-8 md:px-10 lg:pb-12">
           {children}
         </main>
       </div>
+      <MobileNav />
     </div>
   );
 }
