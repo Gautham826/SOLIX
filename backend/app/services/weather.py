@@ -1,7 +1,13 @@
 """Weather from Open-Meteo (free, no API key). Falls back gracefully when offline."""
+import logging
 import time
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 
 import httpx
+
+log = logging.getLogger("solix.weather")
+IST = ZoneInfo("Asia/Kolkata")
 
 _cache: dict = {}
 TTL = 30 * 60  # 30 minutes
@@ -14,37 +20,80 @@ WEATHER_CODES = {
 }
 
 
+def _open_meteo(lat: float, lon: float) -> dict:
+    r = httpx.get(URL, params={
+        "latitude": lat, "longitude": lon,
+        "current": "temperature_2m,cloud_cover,weather_code",
+        "hourly": "cloud_cover,temperature_2m",
+        "forecast_days": 16, "timezone": "Asia/Kolkata",
+    }, timeout=8)
+    r.raise_for_status()
+    j = r.json()
+    cur = j.get("current", {})
+    return {
+        "current": {
+            "temperature": cur.get("temperature_2m"),
+            "cloud_cover": cur.get("cloud_cover"),
+            "description": WEATHER_CODES.get(cur.get("weather_code"), "Weather"),
+        },
+        "hourly": dict(zip(j["hourly"]["time"], j["hourly"]["cloud_cover"])),
+        "temps": dict(zip(j["hourly"]["time"], j["hourly"]["temperature_2m"])),
+    }
+
+
+MET_URL = "https://api.met.no/weatherapi/locationforecast/2.0/compact"
+MET_SYMBOLS = {"clearsky": "Clear sky", "fair": "Mainly clear", "partlycloudy": "Partly cloudy", "cloudy": "Overcast",
+               "fog": "Fog", "lightrain": "Light rain", "rain": "Rain", "heavyrain": "Heavy rain",
+               "lightrainshowers": "Rain showers", "rainshowers": "Rain showers", "heavyrainshowers": "Heavy showers"}
+
+
+def _met_norway(lat: float, lon: float) -> dict:
+    """Backup source (free, no key; needs a User-Agent). Times are UTC, converted to IST hours."""
+    r = httpx.get(MET_URL, params={"lat": round(lat, 4), "lon": round(lon, 4)},
+                  headers={"User-Agent": "SOLIX/2.0 github.com/Gautham826/SOLIX"}, timeout=8)
+    r.raise_for_status()
+    ts = r.json()["properties"]["timeseries"]
+    pts = []
+    for t in ts:
+        when = datetime.fromisoformat(t["time"].replace("Z", "+00:00")).astimezone(IST).replace(minute=0, second=0, tzinfo=None)
+        d = t["data"]["instant"]["details"]
+        pts.append((when, d.get("cloud_area_fraction"), d.get("air_temperature")))
+    hourly, temps = {}, {}
+    for i, (when, cloud, temp) in enumerate(pts):  # later entries are 6-hourly: fill the hours in between
+        end = pts[i + 1][0] if i + 1 < len(pts) else when + timedelta(hours=1)
+        h = when
+        while h < end:
+            key = h.strftime("%Y-%m-%dT%H:00")
+            hourly[key], temps[key] = cloud, temp
+            h += timedelta(hours=1)
+    first = ts[0]["data"]
+    sym = (first.get("next_1_hours") or {}).get("summary", {}).get("symbol_code", "")
+    return {
+        "current": {
+            "temperature": first["instant"]["details"].get("air_temperature"),
+            "cloud_cover": first["instant"]["details"].get("cloud_area_fraction"),
+            "description": MET_SYMBOLS.get(sym.split("_")[0], "Weather"),
+        },
+        "hourly": hourly,
+        "temps": temps,
+    }
+
+
 def get_weather(lat: float, lon: float) -> dict | None:
-    """Returns {"current": {...}, "hourly": {"YYYY-MM-DDTHH:00": cloud%}} or None if unreachable."""
+    """Returns {"current": {...}, "hourly": {"YYYY-MM-DDTHH:00": cloud%}, "temps": {...}} or None if unreachable.
+    Tries Open-Meteo first, then MET Norway (Open-Meteo often rate-limits shared cloud servers)."""
     key = (round(lat, 2), round(lon, 2))
     hit = _cache.get(key)
     if hit and time.time() - hit[0] < TTL:
         return hit[1]
-    try:
-        r = httpx.get(URL, params={
-            "latitude": lat, "longitude": lon,
-            "current": "temperature_2m,cloud_cover,weather_code",
-            "hourly": "cloud_cover,temperature_2m",
-            "forecast_days": 16, "timezone": "Asia/Kolkata",
-        }, timeout=8)
-        r.raise_for_status()
-        j = r.json()
-        cur = j.get("current", {})
-        hourly = dict(zip(j["hourly"]["time"], j["hourly"]["cloud_cover"]))
-        temps = dict(zip(j["hourly"]["time"], j["hourly"]["temperature_2m"]))
-        data = {
-            "current": {
-                "temperature": cur.get("temperature_2m"),
-                "cloud_cover": cur.get("cloud_cover"),
-                "description": WEATHER_CODES.get(cur.get("weather_code"), "Weather"),
-            },
-            "hourly": hourly,
-            "temps": temps,
-        }
-        _cache[key] = (time.time(), data)
-        return data
-    except Exception:
-        return None
+    for source in (_open_meteo, _met_norway):
+        try:
+            data = source(lat, lon)
+            _cache[key] = (time.time(), data)
+            return data
+        except Exception as exc:
+            log.warning("Weather source %s failed: %s", source.__name__, exc)
+    return None
 
 
 def solar_factor(cloud_pct: float | None) -> float:
