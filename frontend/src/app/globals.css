@@ -47,8 +47,8 @@
 
   --font-sans: var(--sx-font-body);
   --font-body: var(--sx-font-body);
-  --font-display: "Hanken Grotesk Variable", "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-display: var(--sx-font-body);
+  --font-mono: var(--sx-font-body);
 }
 
 /* App palette: blue & gold, matching the landing page */
@@ -82,7 +82,7 @@
   --sx-error: #ffb4ab;
   --sx-on-error: #690005;
   --sx-error-container: #93000a;
-  --sx-font-body: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --sx-font-body: "Manrope Variable", "Manrope", ui-sans-serif, system-ui, sans-serif;
   --sx-glow: 77, 142, 255;
 }
 
@@ -116,7 +116,7 @@
   --sx-error: #ffb4ab;
   --sx-on-error: #690005;
   --sx-error-container: #93000a;
-  --sx-font-body: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --sx-font-body: "Manrope Variable", "Manrope", ui-sans-serif, system-ui, sans-serif;
   --sx-glow: 77, 142, 255;
 }
 
@@ -266,3 +266,12 @@ body {
   -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
   animation: shine 6s linear infinite;
 }
+
+/* Typography: Manrope everywhere. Headings 600, body 400, buttons/nav 500. */
+@layer base {
+  body { font-weight: 400; }
+  h1, h2, h3, h4, h5, h6 { font-weight: 600; }
+  button { font-weight: 500; }
+}
+/* Numbers line up in tables and metrics (was a monospace font). */
+.font-mono, .tabular { font-variant-numeric: tabular-nums; }

@@ -66,7 +66,7 @@ export default function Navbar() {
           <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-error" />
         </button>
         <div className="flex items-center gap-3 rounded-full border border-outline-variant/30 bg-surface-container py-1.5 pl-1.5 pr-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#fec300] text-xs font-bold text-[#3f2e00]">
+          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#fec300] text-xs font-semibold text-[#3f2e00]">
             {initials}
           </div>
           <span className="hidden text-sm font-semibold text-on-surface sm:inline">{userName}</span>

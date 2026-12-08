@@ -63,7 +63,7 @@ export default function OptimizePage() {
             </span>
             <span className="text-xs text-on-surface-variant">{d ? `${d.solver} · forecast: ${d.model}` : ""}</span>
           </div>
-          <h1 className="font-display text-4xl font-extrabold tracking-tight text-primary md:text-5xl">Optimization Engine</h1>
+          <h1 className="font-display text-4xl font-bold tracking-tight text-primary md:text-5xl">Optimization Engine</h1>
           <p className="mt-2 text-lg text-on-surface-variant">Linear programming plans the next 24 hours: what to use, store and sell to cut your cost.</p>
         </div>
         <PrimaryButton onClick={opt.reload} disabled={opt.loading}><RefreshCw className={cn("h-4 w-4", opt.loading && "animate-spin")} /> Re-run optimiser</PrimaryButton>
@@ -114,7 +114,7 @@ export default function OptimizePage() {
             {[["Use", d?.plan.use_kwh, "text-primary", Home], ["Store", d?.plan.store_kwh, "text-secondary", BatteryCharging], ["Sell", d?.plan.sell_kwh, "text-tertiary", Network]].map(([l, v, c, I]: any) => (
               <div key={l} className="rounded-xl bg-surface-container-low p-3">
                 <I className={cn("mx-auto mb-1 h-4 w-4", c)} />
-                <div className={cn("font-display text-xl font-bold", c)}>{fmt(v)}</div>
+                <div className={cn("font-display text-xl font-medium", c)}>{fmt(v)}</div>
                 <div className="text-[11px] text-on-surface-variant">{l} kWh</div>
               </div>
             ))}

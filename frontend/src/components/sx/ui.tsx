@@ -34,7 +34,7 @@ export function PageHeader({
             {eyebrow}
           </div>
         )}
-        <h1 className="font-display text-4xl font-extrabold tracking-tight text-primary md:text-5xl">{title}</h1>
+        <h1 className="font-display text-4xl font-bold tracking-tight text-primary md:text-5xl">{title}</h1>
         {subtitle && <p className="mt-2 max-w-2xl text-lg text-on-surface-variant">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-3">{actions}</div>}
@@ -86,7 +86,7 @@ export function StatCard({
           <span className="h-10 w-24 animate-pulse rounded-md bg-surface-container-highest" />
         ) : (
           <>
-            <span className="font-display text-4xl font-extrabold text-on-surface">{value}</span>
+            <span className="font-display text-4xl font-medium text-on-surface">{value}</span>
             {unit && <span className="text-xl font-semibold text-on-surface-variant">{unit}</span>}
           </>
         )}
@@ -146,7 +146,7 @@ export function PrimaryButton({ children, className, ...props }: React.ButtonHTM
     <button
       {...props}
       className={cn(
-        "glow-amber inline-flex items-center justify-center gap-2 rounded-xl bg-secondary px-5 py-3 text-sm font-semibold text-on-secondary transition-all hover:opacity-90 active:scale-95 disabled:opacity-50",
+        "glow-amber inline-flex items-center justify-center gap-2 rounded-xl bg-secondary px-5 py-3 text-sm font-medium text-on-secondary transition-all hover:opacity-90 active:scale-95 disabled:opacity-50",
         className
       )}
     >
@@ -160,7 +160,7 @@ export function GhostButton({ children, className, ...props }: React.ButtonHTMLA
     <button
       {...props}
       className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-surface-container-high px-5 py-3 text-sm font-semibold text-on-surface transition-all hover:border-primary/40 hover:bg-surface-container-highest active:scale-95",
+        "inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-surface-container-high px-5 py-3 text-sm font-medium text-on-surface transition-all hover:border-primary/40 hover:bg-surface-container-highest active:scale-95",
         className
       )}
     >

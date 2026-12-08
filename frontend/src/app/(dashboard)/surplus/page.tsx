@@ -40,7 +40,7 @@ export default function SurplusPage() {
     <>
       <section className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
         <div>
-          <h1 className="font-display text-4xl font-extrabold tracking-tight md:text-5xl">
+          <h1 className="font-display text-4xl font-bold tracking-tight md:text-5xl">
             <span className="text-on-surface">Surplus </span><span className="text-primary">Analysis</span>
           </h1>
           <p className="mt-2 text-lg text-on-surface-variant">Track and monetise your excess solar energy{s?.date ? ` · ${s.date}` : ""}.</p>
@@ -68,13 +68,13 @@ export default function SurplusPage() {
         <div className="relative flex flex-col justify-between gap-3 overflow-hidden rounded-xl border border-tertiary/20 bg-tertiary/5 p-4 md:flex-row md:items-center">
           <div className="energy-flow-bg pointer-events-none absolute inset-0 opacity-40" />
           <div className="relative flex flex-wrap items-center gap-x-6 gap-y-2">
-            <span className="font-bold tracking-tight text-tertiary">AI REAL-TIME FORMULA:</span>
+            <span className="font-semibold tracking-tight text-tertiary">AI REAL-TIME FORMULA:</span>
             <span className="font-mono text-sm"><span className="text-on-surface">Surplus</span> = <span className="text-primary">Solar Generated</span> − Consumption</span>
             <span className="font-mono text-sm">
-              <span className="font-bold text-secondary">{fmt(solar)} kWh</span> − {fmt(consumed)} kWh = <span className="font-extrabold text-tertiary">{fmt(s.surplus)} kWh</span>
+              <span className="font-semibold text-secondary">{fmt(solar)} kWh</span> − {fmt(consumed)} kWh = <span className="font-semibold text-tertiary">{fmt(s.surplus)} kWh</span>
             </span>
           </div>
-          <span className="relative w-fit rounded-md bg-tertiary px-3 py-1 text-[11px] font-bold tracking-widest text-on-tertiary">LIVE FROM DB</span>
+          <span className="relative w-fit rounded-md bg-tertiary px-3 py-1 text-[11px] font-semibold tracking-widest text-on-tertiary">LIVE FROM DB</span>
         </div>
       )}
 
@@ -93,19 +93,19 @@ export default function SurplusPage() {
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           <div className="rounded-2xl border border-white/5 bg-surface-container-low p-5">
             <p className="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">TNEB net metering</p>
-            <p className="mt-2 font-display text-3xl font-bold">{inr(nm)}</p>
+            <p className="mt-2 font-display text-3xl font-medium">{inr(nm)}</p>
             <p className="mt-2 text-sm text-on-surface-variant">
               Credit at ₹{fmt(s?.export_rate, 2)}/kWh after the 8% banking loss ({fmt(s?.banking_loss_kwh, 2)} kWh lost). Settled on the monthly bill.
             </p>
           </div>
           <div className="rounded-2xl border border-white/5 bg-surface-container-low p-5">
             <p className="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">IEX Day-Ahead Market</p>
-            <p className="mt-2 font-display text-3xl font-bold">{inr(iex)}</p>
+            <p className="mt-2 font-display text-3xl font-medium">{inr(iex)}</p>
             <p className="mt-2 text-sm text-on-surface-variant">Each hour's export valued at that hour's DAM price (sample prices). Paid as market revenue.</p>
           </div>
           <div className="rounded-2xl border border-tertiary/20 bg-tertiary/5 p-5">
             <p className="text-xs font-semibold uppercase tracking-wider text-tertiary">SOLIX plan · next 24h</p>
-            <p className="mt-2 font-display text-3xl font-bold text-tertiary">{opt.data ? `+${inr(opt.data.totals.savings)}` : "—"}</p>
+            <p className="mt-2 font-display text-3xl font-medium text-tertiary">{opt.data ? `+${inr(opt.data.totals.savings)}` : "—"}</p>
             <p className="mt-2 text-sm text-on-surface-variant">
               Gain vs. no plan. SOLIX exports less ({opt.data ? fmt(opt.data.plan.sell_kwh) : "—"} kWh) because midday solar stored for your evening use is worth more than exporting it.
             </p>
@@ -155,7 +155,7 @@ export default function SurplusPage() {
             <div className="flex items-center gap-4">
               <div className="rounded-xl bg-secondary/10 p-3"><Lightbulb className="h-5 w-5 text-secondary" /></div>
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-secondary">AI Recommendation</p>
+                <p className="text-xs font-semibold uppercase tracking-wider text-secondary">AI Recommendation</p>
                 <p className="text-sm text-on-surface">{topRec ? topRec.recommendation : "Loading…"}</p>
               </div>
             </div>
@@ -166,16 +166,16 @@ export default function SurplusPage() {
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <GlassCard className="rounded-3xl p-6 md:p-8 lg:col-span-2">
           <div className="mb-2 flex items-center gap-2 text-primary"><LineChart className="h-5 w-5" /><span className="text-sm font-semibold uppercase tracking-widest">Market Arbitrage</span></div>
-          <h2 className="font-display text-3xl font-bold">Active Strategy</h2>
+          <h2 className="font-display text-3xl font-semibold">Active Strategy</h2>
           <p className="mt-2 max-w-xl text-on-surface-variant">Solar is cheapest at midday and the market pays most in the evening, so SOLIX stores midday surplus and sells into the higher-priced hours.</p>
           <div className="mt-6 grid grid-cols-2 gap-4">
             <div className="rounded-2xl bg-surface-container-highest p-4">
               <p className="text-xs text-on-surface-variant">TOMORROW&apos;S SAVINGS</p>
-              <p className="font-display text-2xl font-bold">{opt.data ? `+${inr(opt.data.totals.savings)}` : "—"}<span className="text-sm font-normal text-on-surface-variant"> vs. no plan</span></p>
+              <p className="font-display text-2xl font-medium">{opt.data ? `+${inr(opt.data.totals.savings)}` : "—"}<span className="text-sm font-normal text-on-surface-variant"> vs. no plan</span></p>
             </div>
             <div className="rounded-2xl bg-surface-container-highest p-4">
               <p className="text-xs text-on-surface-variant">FORECAST CONFIDENCE</p>
-              <p className="font-display text-2xl font-bold">{weekly.data?.[0] ? `${Math.round(weekly.data[0].confidence * 100)}%` : "—"}</p>
+              <p className="font-display text-2xl font-medium">{weekly.data?.[0] ? `${Math.round(weekly.data[0].confidence * 100)}%` : "—"}</p>
             </div>
           </div>
           <div className="mt-8 flex items-center justify-between gap-2">
@@ -190,7 +190,7 @@ export default function SurplusPage() {
         <GlassCard className="flex flex-col items-center justify-center rounded-3xl p-8 text-center">
           <Timer className="mb-3 h-8 w-8 text-secondary" />
           <p className="text-sm font-semibold uppercase tracking-widest text-on-surface-variant">Best Market Sell Time</p>
-          <p className="my-2 font-display text-6xl font-extrabold text-secondary">{bestSell?.hour ?? "—"}</p>
+          <p className="my-2 font-display text-6xl font-medium text-secondary">{bestSell?.hour ?? "—"}</p>
           <p className="text-sm text-on-surface-variant">{bestSell ? `${bestSell.action} at ₹${bestSell.export_price}/kWh` : "Run the optimiser to find it"}</p>
         </GlassCard>
       </section>
@@ -203,7 +203,7 @@ function Dist({ label, kwh, pct, bar, text }: { label: string; kwh: number; pct:
     <div>
       <div className="mb-2 flex justify-between text-sm">
         <span className="text-on-surface-variant">{label}</span>
-        <span className={`font-bold ${text}`}>{fmt(kwh)} kWh ({fmt(pct, 0)}%)</span>
+        <span className={`font-semibold ${text}`}>{fmt(kwh)} kWh ({fmt(pct, 0)}%)</span>
       </div>
       <div className="h-2 w-full overflow-hidden rounded-full bg-surface-variant">
         <div className={`h-full ${bar}`} style={{ width: `${Math.min(100, pct)}%` }} />
@@ -216,7 +216,7 @@ function FlowNode({ icon, label, ring }: { icon: React.ReactNode; label: string;
   return (
     <div className="flex flex-col items-center gap-2">
       <div className={`glass-card flex h-14 w-14 items-center justify-center rounded-full ${ring ? "ai-pulse border-primary/40" : ""}`}>{icon}</div>
-      <span className="text-[10px] font-bold tracking-widest text-on-surface-variant">{label}</span>
+      <span className="text-[10px] font-semibold tracking-widest text-on-surface-variant">{label}</span>
     </div>
   );
 }

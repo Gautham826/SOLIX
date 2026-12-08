@@ -44,7 +44,7 @@ export default function MarketPage() {
           <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-primary">
             <CandlestickChart className="h-3.5 w-3.5" /> Market Integration
           </div>
-          <h1 className="font-display text-4xl font-extrabold tracking-tight text-primary md:text-5xl">IEX Market</h1>
+          <h1 className="font-display text-4xl font-bold tracking-tight text-primary md:text-5xl">IEX Market</h1>
           <p className="mt-2 max-w-2xl text-lg text-on-surface-variant">Day-Ahead (DAM) and Real-Time (RTM) prices by hour, and when SOLIX plans to sell your surplus.</p>
         </div>
         <div className="flex rounded-lg bg-surface-container-low p-1">
@@ -106,7 +106,7 @@ export default function MarketPage() {
               <div key={b.hour} className={cn("rounded-lg border p-2 text-center",
                 hot ? "border-tertiary/40 bg-tertiary/10" : cheap ? "border-primary/30 bg-primary/10" : "border-white/5 bg-surface-container-low")}>
                 <div className="text-[11px] text-on-surface-variant">{hh(b.hour)}</div>
-                <div className="font-display text-base font-bold">₹{b.dam}</div>
+                <div className="font-display text-base font-medium">₹{b.dam}</div>
                 <div className="text-[10px] text-on-surface-variant">RTM ₹{b.rtm}</div>
               </div>
             );

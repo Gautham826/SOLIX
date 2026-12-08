@@ -96,7 +96,7 @@ export default function LandingPage() {
         <nav className="relative z-20 mx-auto flex max-w-[1240px] items-center justify-between px-5 py-6 md:px-10">
           <Link href="/landing" className="flex items-center gap-2.5" style={{ color: ink }}>
             <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-secondary-container"><Zap className="h-5 w-5 fill-on-secondary-container text-on-secondary-container" /></span>
-            <span className={`${H} text-2xl font-bold`}>SOLIX</span>
+            <span className={`${H} text-2xl font-semibold`}>SOLIX</span>
             <span className="hidden text-[11px] font-semibold tracking-[0.15em] opacity-70 sm:inline">BY NEXAGRID</span>
           </Link>
           <div className="flex items-center gap-5 text-sm font-semibold md:gap-7" style={{ color: ink }}>
@@ -105,7 +105,7 @@ export default function LandingPage() {
             <a href="#features" className="hidden opacity-85 hover:opacity-100 lg:inline">Features</a>
             <a href="#team" className="hidden opacity-85 hover:opacity-100 lg:inline">Team</a>
             <Link href="/login" className="opacity-85 hover:opacity-100">Login</Link>
-            <Link href="/register" className="rounded-xl bg-secondary-container px-4 py-2.5 text-on-secondary-container">Get started</Link>
+            <Link href="/register" className="rounded-xl bg-secondary-container px-4 py-2.5 font-medium text-on-secondary-container">Get started</Link>
           </div>
         </nav>
 
@@ -120,10 +120,10 @@ export default function LandingPage() {
             Drag through a day on a Tamil Nadu rooftop and watch SOLIX forecast the sun, run your home, and sell the surplus at the right time.
           </p>
           <div className="mt-2 flex flex-wrap justify-center gap-3">
-            <Link href="/register" className={`inline-flex items-center gap-2 rounded-xl px-6 py-3.5 font-semibold shadow-xl transition-transform hover:scale-105 ${d.day ? "bg-[#06122c] text-[#fec300]" : "bg-[#fec300] text-[#3f2e00]"}`}>
+            <Link href="/register" className={`inline-flex items-center gap-2 rounded-xl px-6 py-3.5 font-medium shadow-xl transition-transform hover:scale-105 ${d.day ? "bg-[#06122c] text-[#fec300]" : "bg-[#fec300] text-[#3f2e00]"}`}>
               Start optimizing <ArrowRight className="h-4 w-4" />
             </Link>
-            <a href="#solution" className="rounded-xl border border-white/40 bg-white/15 px-6 py-3.5 font-semibold backdrop-blur" style={{ color: ink }}>
+            <a href="#solution" className="rounded-xl border border-white/40 bg-white/15 px-6 py-3.5 font-medium backdrop-blur" style={{ color: ink }}>
               How it works
             </a>
           </div>
@@ -132,13 +132,13 @@ export default function LandingPage() {
         {/* Floating live cards */}
         <div className="hero-float absolute left-[4%] top-[300px] z-10 hidden w-56 rounded-2xl border border-white/20 bg-[#06122c]/70 p-4 text-white shadow-2xl backdrop-blur-md xl:block">
           <div className="flex items-center justify-between text-[11px] font-semibold tracking-[0.1em] text-[#4ae176]"><span>SOLAR SO FAR</span><Sun className="h-4 w-4" /></div>
-          <div className={`${H} mt-1 text-3xl font-bold`}>{d.generated.toFixed(1)} <span className="text-sm text-[#c2c6d6]">kWh</span></div>
+          <div className={`${H} mt-1 text-3xl font-medium`}>{d.generated.toFixed(1)} <span className="text-sm text-[#c2c6d6]">kWh</span></div>
           <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-[#fec300] transition-all duration-700" style={{ width: `${Math.min(100, (d.generated / 54) * 100)}%` }} /></div>
           <div className="mt-1 text-[11px] text-[#c2c6d6]">of ~54 kWh forecast today</div>
         </div>
         <div className="hero-float absolute right-[4%] top-[340px] z-10 hidden w-56 rounded-2xl border border-white/20 bg-[#06122c]/70 p-4 text-white shadow-2xl backdrop-blur-md xl:block" style={{ animationDelay: "1.5s" }}>
           <div className="flex items-center justify-between text-[11px] font-semibold tracking-[0.1em] text-[#adc6ff]"><span>IEX PRICE NOW</span><CandlestickChart className="h-4 w-4" /></div>
-          <div className={`${H} mt-1 text-3xl font-bold`}>₹{d.price.toFixed(2)} <span className="text-sm text-[#c2c6d6]">/kWh</span></div>
+          <div className={`${H} mt-1 text-3xl font-medium`}>₹{d.price.toFixed(2)} <span className="text-sm text-[#c2c6d6]">/kWh</span></div>
           <div className={`mt-2 inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold ${d.price >= 7 ? "bg-[#4ae176]/20 text-[#4ae176]" : d.price <= 3.5 ? "bg-[#adc6ff]/20 text-[#adc6ff]" : "bg-white/10 text-[#c2c6d6]"}`}>
             {d.price >= 7 ? "Good time to sell" : d.price <= 3.5 ? "Cheap: store or use" : "Average price"}
           </div>
@@ -164,7 +164,7 @@ export default function LandingPage() {
           <div className={`mt-5 flex items-center gap-3 rounded-2xl border border-white/10 px-5 py-4 ${d.highlight ? "bg-tertiary/10" : "bg-white/[0.04]"}`}>
             <Sparkles className="h-5 w-5 shrink-0 text-secondary-container" />
             <div>
-              <div className="text-xs font-bold tracking-[0.08em] text-secondary-container">SOLIX IS DOING</div>
+              <div className="text-xs font-semibold tracking-[0.08em] text-secondary-container">SOLIX IS DOING</div>
               <div className="text-white">{d.action}</div>
             </div>
           </div>
@@ -185,7 +185,7 @@ export default function LandingPage() {
           {offers.map(({ icon: Icon, title, body }, i) => (
             <div key={title} className="glass-panel glass-panel-hover group relative overflow-hidden rounded-3xl p-6">
               <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-primary/10 blur-2xl transition-all duration-500 group-hover:bg-secondary-container/25" />
-              <span className={`${H} absolute right-5 top-4 text-4xl font-bold text-white/5`}>0{i + 1}</span>
+              <span className={`${H} absolute right-5 top-4 text-4xl font-semibold text-white/5`}>0{i + 1}</span>
               <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-primary-container/40 to-primary-container/10 ring-1 ring-primary/20"><Icon className="h-6 w-6 text-primary" /></div>
               <h3 className={`${H} text-lg font-semibold text-white`}>{title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-on-surface-variant">{body}</p>
@@ -198,7 +198,7 @@ export default function LandingPage() {
       <section id="problem" className="bg-[#fff8e8] px-5 py-24 text-[#06122c] md:px-10">
         <div className="mx-auto max-w-[1240px]">
           <div className={`${H} text-sm tracking-[0.24em] text-[#b26a00]`}>09:00 · PROBLEM STATEMENT</div>
-          <h2 className={`${H} mt-3 max-w-[880px] text-4xl font-bold tracking-tight md:text-5xl`}>The sun is up. Most rooftops are already wasting it.</h2>
+          <h2 className={`${H} mt-3 max-w-[880px] text-4xl font-semibold tracking-tight md:text-5xl`}>The sun is up. Most rooftops are already wasting it.</h2>
           <p className="mt-4 max-w-[760px] text-lg leading-relaxed text-[#4a4a5a]">
             India&apos;s growing adoption of rooftop solar has led to a significant amount of unused surplus energy. Existing solutions give limited visibility into future generation and inefficient ways to use excess power.
           </p>
@@ -206,7 +206,7 @@ export default function LandingPage() {
             {challenges.map(({ icon: Icon, title, body }) => (
               <div key={title} className="rounded-2xl border border-[#f0e2c0] bg-white p-6">
                 <Icon className="h-6 w-6 text-[#b26a00]" />
-                <h3 className={`${H} mt-3 text-xl font-bold`}>{title}</h3>
+                <h3 className={`${H} mt-3 text-xl font-semibold`}>{title}</h3>
                 <p className="mt-1.5 leading-relaxed text-[#4a4a5a]">{body}</p>
               </div>
             ))}
@@ -219,11 +219,11 @@ export default function LandingPage() {
       <section id="solution" className="bg-gradient-to-b from-[#8fc1ff] to-[#e6f0ff] px-5 py-24 text-[#06122c] md:px-10">
         <div className="mx-auto max-w-[1240px]">
           <div className={`${H} text-sm tracking-[0.24em] text-[#00285d]`}>12:00 · SOLUTION</div>
-          <h2 className={`${H} mt-3 max-w-[900px] text-4xl font-bold tracking-tight md:text-5xl`}>A retrofit AI energy intelligence layer for TNEB/TANGEDCO.</h2>
+          <h2 className={`${H} mt-3 max-w-[900px] text-4xl font-semibold tracking-tight md:text-5xl`}>A retrofit AI energy intelligence layer for TNEB/TANGEDCO.</h2>
           <p className="mt-4 max-w-[760px] text-lg text-[#3a4660]">Retrofit: no infrastructure change, it works on your existing meter data.</p>
           <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-2">
             <div className="rounded-3xl bg-white/70 p-6">
-              <p className="text-xs font-bold tracking-[0.14em] text-[#b3261e]">TODAY · CURRENT SYSTEM</p>
+              <p className="text-xs font-semibold tracking-[0.14em] text-[#b3261e]">TODAY · CURRENT SYSTEM</p>
               {[["Meter data", "Monthly TNEB bills and smart meter logs; basic consumption tracking only"],
                 ["Net-metering system", "Monthly settlement cycle, 8% banking loss, no real-time optimisation"],
                 ["Manual decision making", "Usage based on guesswork, no predictive insights or scheduling"]].map(([a, b]) => (
@@ -231,7 +231,7 @@ export default function LandingPage() {
               ))}
             </div>
             <div className="rounded-3xl bg-[#06122c] p-6 text-white">
-              <p className="text-xs font-bold tracking-[0.14em] text-[#4ae176]">WITH SOLIX</p>
+              <p className="text-xs font-semibold tracking-[0.14em] text-[#4ae176]">WITH SOLIX</p>
               {[[Database, "Same meter data", "TNEB bills and smart meter logs, uploaded as CSV"],
                 [BrainCircuit, "AI forecasting (Prophet + LSTM)", "Hourly demand and solar generation prediction"],
                 [Cpu, "Optimisation engine (IEX + net metering)", "Suggests DAM/RTM bids and smart net-metering actions"],
@@ -249,16 +249,16 @@ export default function LandingPage() {
       <section id="features" className="bg-gradient-to-b from-[#fec300] to-[#f59e4b] px-5 py-24 text-[#2a1a00] md:px-10">
         <div className="mx-auto max-w-[1240px]">
           <div className={`${H} text-sm tracking-[0.24em] text-[#5a3500]`}>15:00 · PEAK PRICE · FEATURES</div>
-          <h2 className={`${H} mt-3 text-4xl font-bold tracking-tight md:text-5xl`}>Seven things SOLIX does for you.</h2>
+          <h2 className={`${H} mt-3 text-4xl font-semibold tracking-tight md:text-5xl`}>Seven things SOLIX does for you.</h2>
           <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {features.map(({ icon: Icon, title, body }, i) => (
               <div key={title} className="rounded-2xl bg-white/55 p-5">
-                <div className="flex items-center gap-3"><span className={`${H} flex h-8 w-8 items-center justify-center rounded-full bg-[#06122c] text-sm font-bold text-[#fec300]`}>{i + 1}</span><Icon className="h-5 w-5" /></div>
-                <h3 className={`${H} mt-3 text-lg font-bold`}>{title}</h3>
+                <div className="flex items-center gap-3"><span className={`${H} flex h-8 w-8 items-center justify-center rounded-full bg-[#06122c] text-sm font-semibold text-[#fec300]`}>{i + 1}</span><Icon className="h-5 w-5" /></div>
+                <h3 className={`${H} mt-3 text-lg font-semibold`}>{title}</h3>
                 <p className="mt-1 text-sm leading-relaxed">{body}</p>
               </div>
             ))}
-            <Link href="/register" className={`${H} flex items-center justify-center gap-2 rounded-2xl bg-[#06122c] p-5 text-xl font-bold text-[#fec300] transition-transform hover:scale-[1.02]`}>
+            <Link href="/register" className={`${H} flex items-center justify-center gap-2 rounded-2xl bg-[#06122c] p-5 text-xl font-semibold text-[#fec300] transition-transform hover:scale-[1.02]`}>
               Try SOLIX free <ArrowRight className="h-5 w-5" />
             </Link>
           </div>
@@ -269,7 +269,7 @@ export default function LandingPage() {
       <section className="bg-gradient-to-b from-[#7a4a6b] to-[#3a2d55] px-5 py-20 text-white md:px-10">
         <div className="mx-auto max-w-[1240px]">
           <div className={`${H} text-sm tracking-[0.24em] text-[#ffd9a0]`}>17:00 · TECH STACK &amp; ARCHITECTURE</div>
-          <h2 className={`${H} mt-3 text-4xl font-bold tracking-tight md:text-5xl`}>Cloud-hosted, no grid changes required.</h2>
+          <h2 className={`${H} mt-3 text-4xl font-semibold tracking-tight md:text-5xl`}>Cloud-hosted, no grid changes required.</h2>
           <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {stack.map(([a, b]) => (
               <div key={a} className="rounded-2xl border border-white/15 bg-white/[0.07] p-5"><b className={`${H} text-lg`}>{a}</b><p className="mt-1.5 text-sm text-[#e8dcf0]">{b}</p></div>
@@ -283,11 +283,11 @@ export default function LandingPage() {
       <section id="team" className="bg-gradient-to-b from-[#3a2d55] to-[#1e2944] px-5 py-24 text-white md:px-10">
         <div className="mx-auto max-w-[1240px]">
           <div className={`${H} text-sm tracking-[0.24em] text-[#ffd9a0]`}>18:00 · SUNSET · TEAM NEXAGRID</div>
-          <h2 className={`${H} mt-3 text-4xl font-bold tracking-tight md:text-5xl`}>The people behind SOLIX.</h2>
+          <h2 className={`${H} mt-3 text-4xl font-semibold tracking-tight md:text-5xl`}>The people behind SOLIX.</h2>
           <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {team.map((m) => (
               <div key={m.name} className="rounded-3xl bg-white/[0.08] p-6 text-center">
-                <div className={`${H} mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full text-2xl font-bold`} style={{ background: m.c, color: m.t }}>
+                <div className={`${H} mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full text-2xl font-semibold`} style={{ background: m.c, color: m.t }}>
                   {m.name.split(" ").map((p) => p[0]).join("").slice(0, 2)}
                 </div>
                 <b className="text-lg">{m.name}</b>
@@ -321,7 +321,7 @@ function Meter({ label, value, unit, cls }: { label: string; value: string; unit
   return (
     <div className="rounded-2xl bg-surface-container-low p-4 md:p-5">
       <div className="text-[11px] font-semibold tracking-[0.08em] text-on-surface-variant">{label}</div>
-      <div className={`${H} mt-1 text-3xl font-bold md:text-4xl ${cls}`}>{value} {unit && <span className="text-sm text-on-surface-variant">{unit}</span>}</div>
+      <div className={`${H} mt-1 text-3xl font-medium md:text-4xl ${cls}`}>{value} {unit && <span className="text-sm text-on-surface-variant">{unit}</span>}</div>
     </div>
   );
 }
@@ -331,7 +331,7 @@ function Section({ id, eyebrow, title, sub, children }: { id: string; eyebrow: s
     <section id={id} className="px-5 py-24 md:px-10">
       <div className="mx-auto max-w-[1240px]">
         <div className={`${H} text-sm tracking-[0.24em] text-tertiary`}>{eyebrow}</div>
-        <h2 className={`${H} mt-3 text-4xl font-bold tracking-tight text-white md:text-5xl`}>{title}</h2>
+        <h2 className={`${H} mt-3 text-4xl font-semibold tracking-tight text-white md:text-5xl`}>{title}</h2>
         <p className="mt-4 max-w-[780px] text-lg leading-relaxed text-on-surface-variant">{sub}</p>
         <div className="mt-10">{children}</div>
       </div>
@@ -364,7 +364,7 @@ function ContactSection() {
       <div className="mx-auto flex max-w-[1240px] flex-wrap items-start gap-12">
         <div className="min-w-0 flex-[1_1_420px]">
           <div className={`${H} text-sm tracking-[0.24em] text-primary`}>21:00 · NIGHT · CONTACT</div>
-          <h2 className={`${H} mt-3 text-4xl font-bold tracking-tight md:text-5xl`}>The sun&apos;s down. Your earnings aren&apos;t.</h2>
+          <h2 className={`${H} mt-3 text-4xl font-semibold tracking-tight md:text-5xl`}>The sun&apos;s down. Your earnings aren&apos;t.</h2>
           <p className="mt-4 text-lg leading-relaxed text-on-surface-variant">Questions, pilots, or partnerships with aggregators and IEX partners: write to Team NexaGrid.</p>
           <ul className="mt-8 space-y-3 text-on-surface-variant">
             {["Works with your existing meter", "Built for households, MSMEs and factories", "Made in Tamil Nadu"].map((t) => (
@@ -382,7 +382,7 @@ function ContactSection() {
           <label className="flex flex-col gap-1.5 text-sm font-semibold text-on-surface-variant">Message
             <textarea suppressHydrationWarning required rows={4} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} placeholder="Tell us about your rooftop" className={`${input} resize-y`} />
           </label>
-          <button suppressHydrationWarning disabled={state === "sending"} className="flex items-center justify-center gap-2 rounded-2xl bg-secondary-container py-4 font-bold text-on-secondary-container transition-opacity hover:opacity-90 disabled:opacity-60">
+          <button suppressHydrationWarning disabled={state === "sending"} className="flex items-center justify-center gap-2 rounded-2xl bg-secondary-container py-4 font-medium text-on-secondary-container transition-opacity hover:opacity-90 disabled:opacity-60">
             {state === "sending" ? <><Loader2 className="h-4 w-4 animate-spin" /> Sending…</> : "Send message"}
           </button>
           {state === "done" && <p className="flex items-center gap-2 text-sm text-tertiary"><CheckCircle2 className="h-4 w-4" />{msg}</p>}

@@ -30,7 +30,7 @@ export default function Sidebar() {
               key={href}
               href={href}
               className={cn(
-                "flex items-center gap-3 border-l-4 px-6 py-2.5 text-sm font-semibold tracking-wide transition-all duration-300",
+                "flex items-center gap-3 border-l-4 px-6 py-2.5 text-sm font-medium tracking-wide transition-all duration-300",
                 active
                   ? "border-primary bg-primary/20 text-primary"
                   : "border-transparent text-on-surface-variant opacity-70 hover:bg-white/5 hover:opacity-100"
@@ -46,7 +46,7 @@ export default function Sidebar() {
       <div className="mt-auto px-6">
         <Link
           href="/optimize"
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#fec300] py-3 text-sm font-semibold text-[#3f2e00] shadow-[0_0_20px_rgba(254,195,0,0.3)] transition-all hover:scale-[1.02] active:scale-95"
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#fec300] py-3 text-sm font-medium text-[#3f2e00] shadow-[0_0_20px_rgba(254,195,0,0.3)] transition-all hover:scale-[1.02] active:scale-95"
         >
           <Zap className="h-4 w-4" /> Optimize Now
         </Link>

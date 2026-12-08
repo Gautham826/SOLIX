@@ -43,7 +43,7 @@ export default function DashboardPage() {
     <>
       <section className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
         <div>
-          <h1 className="font-display text-4xl font-extrabold tracking-tight text-primary md:text-5xl">System Performance</h1>
+          <h1 className="font-display text-4xl font-bold tracking-tight text-primary md:text-5xl">System Performance</h1>
           <p className="mt-1 text-lg text-on-surface-variant">
             {hasData ? `Latest meter day: ${s!.date}` : "Real-time solar harvesting and distribution intelligence."}
           </p>
@@ -212,7 +212,7 @@ export default function DashboardPage() {
               ["Act", "Use · Store · Sell", "text-tertiary"],
             ].map(([a, b, c], i) => (
               <li key={a} className="flex items-center gap-3">
-                <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-surface-container-highest text-xs font-bold ${c}`}>{i + 1}</span>
+                <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-surface-container-highest text-xs font-semibold ${c}`}>{i + 1}</span>
                 <div>
                   <p className="text-sm font-semibold">{a}</p>
                   <p className="text-xs text-on-surface-variant">{b}</p>
@@ -232,7 +232,7 @@ function PlanRow({ icon, label, kwh, loading }: { icon: React.ReactNode; label: 
     <div className="flex items-center gap-3 rounded-xl border border-white/5 bg-surface-container-low p-3">
       <div className="rounded-lg bg-surface-container-highest p-2">{icon}</div>
       <span className="flex-1 text-sm">{label}</span>
-      <span className="font-display text-lg font-bold">{loading ? "…" : `${fmt(kwh)} kWh`}</span>
+      <span className="font-display text-lg font-medium">{loading ? "…" : `${fmt(kwh)} kWh`}</span>
     </div>
   );
 }

@@ -19,7 +19,7 @@ export default function AnalyticsPage() {
   return (
     <>
       <section>
-        <h1 className="font-display text-4xl font-extrabold tracking-tight text-primary md:text-5xl">Analytics</h1>
+        <h1 className="font-display text-4xl font-bold tracking-tight text-primary md:text-5xl">Analytics</h1>
         <p className="mt-2 text-lg text-on-surface-variant">
           Long-term performance and sustainability{d?.days ? ` across ${d.days} days of your data` : ""}.
         </p>

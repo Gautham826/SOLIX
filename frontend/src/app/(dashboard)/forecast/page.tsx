@@ -54,7 +54,7 @@ export default function ForecastPage() {
           <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-primary">
             <Sparkles className="h-3.5 w-3.5" /> Neural Predictive Core
           </div>
-          <h1 className="font-display text-4xl font-extrabold tracking-tight text-on-surface md:text-5xl">Forecasting Engine</h1>
+          <h1 className="font-display text-4xl font-bold tracking-tight text-on-surface md:text-5xl">Forecasting Engine</h1>
           <p className="mt-3 max-w-2xl text-lg text-on-surface-variant">
             <span className="font-semibold text-primary">{a?.model ?? "Prophet"}</span> trained on your own hourly meter data,
             adjusted with live cloud-cover forecasts, predicting solar generation and demand for the next 30 days.
@@ -69,7 +69,7 @@ export default function ForecastPage() {
         <GlassCard className="flex flex-col gap-3 p-6">
           <div className="flex items-center justify-between">
             <span className="text-sm font-semibold uppercase tracking-widest text-on-surface-variant">Model Health</span>
-            <span className={cn("rounded-md px-2 py-1 text-xs font-bold", a?.prophet_installed ? "bg-tertiary/10 text-tertiary" : "bg-secondary/10 text-secondary")}>
+            <span className={cn("rounded-md px-2 py-1 text-xs font-semibold", a?.prophet_installed ? "bg-tertiary/10 text-tertiary" : "bg-secondary/10 text-secondary")}>
               {a ? (a.prophet_installed ? "PROPHET" : "BASELINE") : "…"}
             </span>
           </div>
@@ -196,7 +196,7 @@ export default function ForecastPage() {
               <p className="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">
                 {new Date(d.forecast_date).toLocaleDateString("en-IN", { weekday: "short" })} {d.forecast_date.slice(8)}
               </p>
-              <p className="mt-2 font-display text-2xl font-bold text-secondary">{fmt(d.predicted_solar)}</p>
+              <p className="mt-2 font-display text-2xl font-medium text-secondary">{fmt(d.predicted_solar)}</p>
               <p className="text-xs text-on-surface-variant">kWh solar</p>
               <p className="mt-1 text-xs text-on-surface-variant">peak load {d.peak_load_hour}</p>
               <p className="mt-1 text-xs font-semibold text-tertiary">
@@ -224,7 +224,7 @@ function Mini({ icon, v, l }: { icon: React.ReactNode; v: string; l: string }) {
   return (
     <div className="rounded-xl bg-surface-container-low p-3">
       <div className="mb-1 flex justify-center text-on-surface-variant">{icon}</div>
-      <div className="font-display text-lg font-bold">{v}</div>
+      <div className="font-display text-lg font-medium">{v}</div>
       <div className="text-[11px] text-on-surface-variant">{l}</div>
     </div>
   );
@@ -233,7 +233,7 @@ function Mini({ icon, v, l }: { icon: React.ReactNode; v: string; l: string }) {
 function Insight({ tag, tone, title, body }: { tag: string; tone: string; title: string; body: string }) {
   return (
     <div className="rounded-xl border border-white/5 bg-surface-variant/30 p-4">
-      <span className={cn("rounded px-2 py-0.5 text-[10px] font-bold tracking-widest", tone)}>{tag}</span>
+      <span className={cn("rounded px-2 py-0.5 text-[10px] font-semibold tracking-widest", tone)}>{tag}</span>
       <p className="mt-2 font-semibold text-on-surface">{title}</p>
       <p className="mt-1 text-sm text-on-surface-variant">{body}</p>
     </div>

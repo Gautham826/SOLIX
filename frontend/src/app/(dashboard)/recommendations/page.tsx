@@ -48,7 +48,7 @@ export default function RecommendationsPage() {
             <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-primary">
               <Sparkles className="h-3.5 w-3.5" /> SOLIX AI
             </div>
-            <h1 className="font-display text-4xl font-extrabold tracking-tight text-on-surface">Good day, {name}</h1>
+            <h1 className="font-display text-4xl font-bold tracking-tight text-on-surface">Good day, {name}</h1>
             <p className="mt-2 max-w-2xl text-lg text-on-surface-variant">
               From tomorrow&apos;s forecast and the optimiser, SOLIX found <span className="font-semibold text-primary">{all.length} actions</span> for your
               system. Applying them could save up to <span className="font-semibold text-tertiary">{inr(totalSavings)}</span> today.
@@ -76,7 +76,7 @@ export default function RecommendationsPage() {
       <section className="space-y-4">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
           <div>
-            <h2 className="font-display text-3xl font-bold">Smart Recommendations</h2>
+            <h2 className="font-display text-3xl font-semibold">Smart Recommendations</h2>
             <p className="text-on-surface-variant">Generated from your forecast and optimised schedule, sorted by savings.</p>
           </div>
           <div className="flex rounded-lg bg-surface-container-low p-1">
@@ -110,7 +110,7 @@ function RecCard({ rec, done, onApply }: { rec: Recommendation; done: boolean; o
           <div className={cn("rounded-xl p-3", p.chip)}><Icon className="h-6 w-6" /></div>
           <div>
             <div className="mb-1 flex flex-wrap items-center gap-2">
-              <span className={cn("rounded px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest", p.chip)}>{p.label}</span>
+              <span className={cn("rounded px-2 py-0.5 text-[10px] font-semibold uppercase tracking-widest", p.chip)}>{p.label}</span>
               <span className="text-xs text-on-surface-variant">Strategy: {rec.strategy ?? p.strategy}</span>
             </div>
             <h3 className="font-display text-xl font-semibold text-on-surface">{rec.recommendation}</h3>
@@ -121,7 +121,7 @@ function RecCard({ rec, done, onApply }: { rec: Recommendation; done: boolean; o
         <div className="flex items-center gap-6">
           <div className="text-right">
             <p className="text-xs uppercase tracking-wider text-on-surface-variant">Savings</p>
-            <p className="font-display text-2xl font-bold text-tertiary">{inr(rec.saving_amount)}</p>
+            <p className="font-display text-2xl font-medium text-tertiary">{inr(rec.saving_amount)}</p>
           </div>
           <button onClick={onApply} disabled={done}
             className={cn("inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition-all active:scale-95",

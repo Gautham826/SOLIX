@@ -50,7 +50,7 @@ export default function AuthShell({ title, subtitle, children, footer }: {
             ].map(({ icon: Icon, v, l, t }) => (
               <div key={l} className="rounded-xl border border-white/15 bg-[#06122c]/60 p-4 backdrop-blur-md">
                 <Icon className={`mb-2 h-5 w-5 ${t}`} />
-                <p className="font-display text-xl font-bold text-white">{v}</p>
+                <p className="font-display text-xl font-medium text-white">{v}</p>
                 <p className="text-[11px] text-[#c2c6d6]">{l}</p>
               </div>
             ))}
@@ -68,7 +68,7 @@ export default function AuthShell({ title, subtitle, children, footer }: {
             <span className="font-display text-2xl font-bold text-white">SOLIX</span>
           </Link>
           <div className="glass-card rounded-3xl p-8 md:p-10">
-            <h1 className="font-display text-3xl font-bold text-on-surface">{title}</h1>
+            <h1 className="font-display text-3xl font-semibold text-on-surface">{title}</h1>
             <p className="mb-8 mt-1 text-on-surface-variant">{subtitle}</p>
             {children}
           </div>

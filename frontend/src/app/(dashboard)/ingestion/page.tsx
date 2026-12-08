@@ -84,7 +84,7 @@ export default function IngestionPage() {
   return (
     <>
       <section>
-        <h1 className="font-display text-4xl font-extrabold tracking-tight text-primary md:text-5xl">Feed the Intelligence</h1>
+        <h1 className="font-display text-4xl font-bold tracking-tight text-primary md:text-5xl">Feed the Intelligence</h1>
         <p className="mt-2 max-w-2xl text-lg text-on-surface-variant">
           Upload meter data CSVs to power SOLIX forecasting, surplus analysis and recommendations.
           The AI needs at least 3 days of hourly data, and works best with 60–90 days.
@@ -134,7 +134,7 @@ export default function IngestionPage() {
                 <div className="glow-indigo flex h-20 w-20 items-center justify-center rounded-full bg-primary/15">
                   <CloudUpload className="h-10 w-10 text-primary" />
                 </div>
-                <p className="font-display text-3xl font-bold">Drop your CSV file here</p>
+                <p className="font-display text-3xl font-medium">Drop your CSV file here</p>
                 <p className="text-on-surface-variant">or click to browse local storage</p>
                 <div className="mt-2 flex gap-3">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-container-highest px-3 py-1 text-xs font-semibold text-on-surface-variant"><Paperclip className="h-3.5 w-3.5" />Hourly readings</span>
@@ -181,10 +181,10 @@ export default function IngestionPage() {
               <BadgeCheck className={cn("h-6 w-6", quality === null ? "text-on-surface-variant" : quality >= 90 ? "text-tertiary" : "text-secondary")} />
             </div>
             <div className="mt-4 flex items-baseline gap-1">
-              <span className="font-display text-5xl font-extrabold">{quality ?? "—"}</span>
+              <span className="font-display text-5xl font-medium">{quality ?? "—"}</span>
               {quality !== null && <span className="text-xl text-on-surface-variant">%</span>}
               {quality !== null && (
-                <span className={cn("ml-auto rounded-md px-2 py-1 text-xs font-bold", quality >= 90 ? "bg-tertiary/10 text-tertiary" : "bg-secondary/10 text-secondary")}>
+                <span className={cn("ml-auto rounded-md px-2 py-1 text-xs font-semibold", quality >= 90 ? "bg-tertiary/10 text-tertiary" : "bg-secondary/10 text-secondary")}>
                   {quality >= 90 ? "OPTIMAL" : "CHECK ROWS"}
                 </span>
               )}

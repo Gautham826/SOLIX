@@ -113,7 +113,7 @@ export default function SettingsPage() {
           <div className="grid grid-cols-1 gap-6 md:grid-cols-12">
             <div className="flex flex-col justify-between rounded-2xl border border-white/5 bg-surface-container-low p-6 md:col-span-4">
               <span className="text-xs font-semibold uppercase tracking-widest text-on-surface-variant">Array Capacity</span>
-              <span className="my-2 font-display text-5xl font-extrabold text-secondary">{form.capacity_kw}<span className="text-xl text-on-surface-variant"> kWp</span></span>
+              <span className="my-2 font-display text-5xl font-medium text-secondary">{form.capacity_kw}<span className="text-xl text-on-surface-variant"> kWp</span></span>
               <span className="text-xs text-on-surface-variant">≈ {Math.round(form.capacity_kw * 4.5)} kWh/day typical yield in Tamil Nadu</span>
             </div>
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:col-span-8">

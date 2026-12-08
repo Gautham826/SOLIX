@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { ReactNode } from "react";
-import "@fontsource-variable/hanken-grotesk";
-import "@fontsource-variable/inter";
-import "@fontsource/jetbrains-mono/500.css";
+import "@fontsource-variable/manrope";
 import "./globals.css";
 
 export const metadata: Metadata = {
