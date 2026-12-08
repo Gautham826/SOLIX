@@ -4,7 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
 from app.core.database import Base, engine
 from app.core.seed import seed_demo_user
-from app.models import contact as contact_model, forecast, meter, recommendation, settings as settings_model, user  # noqa: F401  (register tables)
+from app.models import contact as contact_model, meter, settings as settings_model, user  # noqa: F401  (register tables)
 from app.api.routes import analytics, auth, contact, forecast as forecast_routes, market, meter as meter_routes
 from app.api.routes import optimize, recommendations, reports, settings as settings_routes
 
