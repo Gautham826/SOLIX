@@ -34,28 +34,24 @@ page shows real results straight away. You can also **register your own account*
 
 | Page | What you get |
 |---|---|
-| Dashboard | Today's solar, consumption, surplus and savings, the 24-hour forecast, the AI plan and smart actions |
-| Forecast | 24 h / 7 d / 30 d solar and load forecast with measured model accuracy and weather inputs |
-| Optimization | Hour-by-hour plan: use, store in battery, sell, or buy from the grid (linear programming) |
-| Market | Indicative IEX Day-Ahead / Real-Time price curves and the planned sales |
-| Analytics | 90-day trends: generation, self-use, exports, savings and CO₂ avoided |
-| Surplus Analysis | Net metering vs IEX selling, with banking loss and gain |
-| Recommendations | Actions written for your role (household, MSME, factory) with the saving for each |
-| Reports | Weekly / monthly summary, CSV download, print to PDF |
-| Data Ingestion | Upload hourly meter CSV files; duplicates are skipped |
-| Settings | Location, tariff, battery and profile, saved per user |
+| Dashboard | Animated rooftop energy flow (solar → home / battery / grid), today's savings and earnings, the next-24-hour plan and the top actions |
+| Forecast | 24 h / 7 d / 30 d solar and load forecast with measured accuracy and live weather |
+| Energy Plan | Hour-by-hour plan from the optimiser (use, store, sell, buy) and the recommended actions for your role |
+| Sell & Earn | Surplus analysis, net metering vs IEX, and IEX Day-Ahead / Real-Time price curves |
+| Insights | 90-day analytics, CO₂ and trees equivalent, and weekly / monthly reports (CSV, print to PDF) |
+| Settings | Location, tariff, battery and profile, plus meter CSV upload |
 
 ## 🧠 How the AI works
 
 1. **Forecast:** a Prophet model is trained on each user's own meter data (daily and weekly
    seasonality). Accuracy is measured on a 48-hour holdout (100 − WAPE), about **90%** on the
    sample data.
-2. **Weather:** a live cloud-cover forecast from Open-Meteo adjusts the solar forecast for your city.
+2. **Weather:** a live cloud-cover forecast (Open-Meteo, with MET Norway as backup) adjusts the solar forecast for your city.
 3. **Optimise:** Google OR-Tools (GLOP linear programming) plans the next 24 hours for the
    lowest cost: battery charging, peak-hour (ToD) avoidance and the best time to sell.
 4. **Recommend:** the plan is turned into plain actions with the rupee saving for each.
 
-IEX prices are an indicative sample curve, clearly labelled in the app. A live IEX feed needs a
+IEX prices are a fixed reference curve shaped like typical IEX Day-Ahead prices (weekends 5% lower), clearly labelled in the app. A live IEX feed needs a
 member or aggregator API.
 
 ## 🛠 Tech stack

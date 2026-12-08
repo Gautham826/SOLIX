@@ -14,7 +14,7 @@ const priorityStyle: Record<string, { label: string; icon: typeof AlertTriangle;
   low: { label: "Low Priority", icon: Leaf, chip: "bg-tertiary/10 text-tertiary", ring: "border-l-tertiary", strategy: "Carbon Offset" },
 };
 
-export default function RecommendationsPage() {
+export default function RecommendationsSection({ embedded = false }: { embedded?: boolean }) {
   const recs = useApi(fetchRecommendations);
   const [applied, setApplied] = useState<Set<number>>(new Set());
   const [filter, setFilter] = useState<"all" | "high" | "medium" | "low">("all");
@@ -48,7 +48,9 @@ export default function RecommendationsPage() {
             <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-primary">
               <Sparkles className="h-3.5 w-3.5" /> SOLIX AI
             </div>
+            {!embedded && (<>
             <h1 className="font-display text-4xl font-bold tracking-tight text-on-surface">Good day, {name}</h1>
+            </>)}
             <p className="mt-2 max-w-2xl text-lg text-on-surface-variant">
               From tomorrow&apos;s forecast and the optimiser, SOLIX found <span className="font-semibold text-primary">{all.length} actions</span> for your
               system. Applying them could save up to <span className="font-semibold text-tertiary">{inr(totalSavings)}</span> today.

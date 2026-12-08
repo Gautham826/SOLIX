@@ -41,7 +41,7 @@ const tone: Record<string, { icon: typeof Sun; cls: string; label: string }> = {
   Grid: { icon: PlugZap, cls: "text-on-surface-variant bg-surface-container-highest", label: "Grid supply" },
 };
 
-export default function OptimizePage() {
+export default function OptimizeSection({ embedded = false }: { embedded?: boolean }) {
   const opt = useApi(fetchOptimization);
   const [view, setView] = useState<"timeline" | "table">("timeline");
   const d = opt.data;
@@ -63,8 +63,10 @@ export default function OptimizePage() {
             </span>
             <span className="text-xs text-on-surface-variant">{d ? `${d.solver} · forecast: ${d.model}` : ""}</span>
           </div>
+          {!embedded && (<>
           <h1 className="font-display text-4xl font-bold tracking-tight text-primary md:text-5xl">Optimization Engine</h1>
           <p className="mt-2 text-lg text-on-surface-variant">Linear programming plans the next 24 hours: what to use, store and sell to cut your cost.</p>
+          </>)}
         </div>
         <PrimaryButton onClick={opt.reload} disabled={opt.loading}><RefreshCw className={cn("h-4 w-4", opt.loading && "animate-spin")} /> Re-run optimiser</PrimaryButton>
       </section>

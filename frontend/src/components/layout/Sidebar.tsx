@@ -45,7 +45,7 @@ export default function Sidebar() {
 
       <div className="mt-auto px-6">
         <Link
-          href="/optimize"
+          href="/plan"
           className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#fec300] py-3 text-sm font-medium text-[#3f2e00] shadow-[0_0_20px_rgba(254,195,0,0.3)] transition-all hover:scale-[1.02] active:scale-95"
         >
           <Zap className="h-4 w-4" /> Optimize Now

@@ -12,7 +12,7 @@ const PERIODS = [
   { key: "monthly", label: "Monthly" },
 ];
 
-export default function ReportsPage() {
+export default function ReportsSection({ embedded = false }: { embedded?: boolean }) {
   const [period, setPeriod] = useState("weekly");
   const rep = useApi(() => fetchReport(period), [period]);
   const [busy, setBusy] = useState(false);
@@ -39,8 +39,10 @@ export default function ReportsPage() {
 
       <section className="no-print flex flex-col justify-between gap-4 md:flex-row md:items-end">
         <div>
+          {!embedded && (<>
           <h1 className="font-display text-4xl font-bold tracking-tight text-primary md:text-5xl">Reports</h1>
           <p className="mt-2 text-lg text-on-surface-variant">Generation, consumption, savings and CO₂, ready to download as PDF or CSV.</p>
+          </>)}
         </div>
         <div className="flex flex-wrap gap-3">
           <div className="flex rounded-lg bg-surface-container-low p-1">

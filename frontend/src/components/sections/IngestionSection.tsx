@@ -26,7 +26,7 @@ function validRow(r: Record<string, string>) {
   );
 }
 
-export default function IngestionPage() {
+export default function IngestionSection({ embedded = false }: { embedded?: boolean }) {
   const [dragging, setDragging] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [result, setResult] = useState<string | null>(null);
@@ -84,11 +84,13 @@ export default function IngestionPage() {
   return (
     <>
       <section>
+        {!embedded && (<>
         <h1 className="font-display text-4xl font-bold tracking-tight text-primary md:text-5xl">Feed the Intelligence</h1>
         <p className="mt-2 max-w-2xl text-lg text-on-surface-variant">
           Upload meter data CSVs to power SOLIX forecasting, surplus analysis and recommendations.
           The AI needs at least 3 days of hourly data, and works best with 60–90 days.
         </p>
+        </>)}
         <div className="mt-4 flex flex-wrap gap-3">
           <span className="rounded-full bg-primary/10 px-3 py-1.5 text-sm font-semibold text-primary">
             {summary.data ? `${summary.data.records.toLocaleString()} hourly records stored` : "…"}

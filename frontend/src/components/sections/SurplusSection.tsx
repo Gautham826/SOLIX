@@ -7,7 +7,7 @@ import { fetchSurplus, fetchDaily, fetchForecasts, fetchOptimization, fetchRecom
 import { useApi, fmt, inr } from "@/lib/useApi";
 import { GlassCard, StatCard, LiveDot, ErrorNote, Empty, chartColors } from "@/components/sx/ui";
 
-export default function SurplusPage() {
+export default function SurplusSection({ embedded = false }: { embedded?: boolean }) {
   const surplus = useApi(fetchSurplus);
   const daily = useApi(() => fetchDaily(6));
   const weekly = useApi(() => fetchForecasts(2));
@@ -40,10 +40,12 @@ export default function SurplusPage() {
     <>
       <section className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
         <div>
+          {!embedded && (<>
           <h1 className="font-display text-4xl font-bold tracking-tight md:text-5xl">
             <span className="text-on-surface">Surplus </span><span className="text-primary">Analysis</span>
           </h1>
           <p className="mt-2 text-lg text-on-surface-variant">Track and monetise your excess solar energy{s?.date ? ` · ${s.date}` : ""}.</p>
+          </>)}
         </div>
         <div className="flex flex-wrap gap-3">
           <span className="inline-flex items-center gap-2 rounded-lg border border-tertiary/20 bg-tertiary/10 px-4 py-2 text-sm font-semibold text-tertiary"><LiveDot /> Grid Connected</span>

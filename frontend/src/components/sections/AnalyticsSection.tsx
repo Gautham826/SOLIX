@@ -9,7 +9,7 @@ import { GlassCard, StatCard, ErrorNote, Empty, chartColors } from "@/components
 
 const axis = { fontSize: 11, fill: chartColors.axis };
 
-export default function AnalyticsPage() {
+export default function AnalyticsSection({ embedded = false }: { embedded?: boolean }) {
   const a = useApi(fetchAnalytics);
   const d = a.data;
   const t = d?.totals;
@@ -19,10 +19,12 @@ export default function AnalyticsPage() {
   return (
     <>
       <section>
+        {!embedded && (<>
         <h1 className="font-display text-4xl font-bold tracking-tight text-primary md:text-5xl">Analytics</h1>
         <p className="mt-2 text-lg text-on-surface-variant">
           Long-term performance and sustainability{d?.days ? ` across ${d.days} days of your data` : ""}.
         </p>
+        </>)}
       </section>
 
       {a.error && <ErrorNote message={a.error} />}

@@ -153,7 +153,7 @@ export default function DashboardPage() {
           {o && (
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-tertiary/10 px-4 py-3">
               <span className="text-sm text-tertiary">This plan saves <b className="font-semibold">{inr(o.totals.savings)}</b> vs. doing nothing · {o.solver}</span>
-              <Link href="/optimize" className="text-sm font-medium text-tertiary hover:underline">See the hourly plan →</Link>
+              <Link href="/plan" className="text-sm font-medium text-tertiary hover:underline">See the hourly plan →</Link>
             </div>
           )}
         </GlassCard>
@@ -176,7 +176,7 @@ export default function DashboardPage() {
             ))}
             {recs.loading && <p className="text-sm text-on-surface-variant">Working out your best moves…</p>}
           </div>
-          <Link href="/recommendations" className="mt-4 rounded-xl border border-primary/20 py-2.5 text-center text-sm font-medium text-primary hover:bg-primary/10">All actions</Link>
+          <Link href="/plan?tab=actions" className="mt-4 rounded-xl border border-primary/20 py-2.5 text-center text-sm font-medium text-primary hover:bg-primary/10">All actions</Link>
         </GlassCard>
       </section>
 

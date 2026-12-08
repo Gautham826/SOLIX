@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 const axis = { fontSize: 11, fill: chartColors.axis };
 const hh = (h: number) => `${String(h).padStart(2, "0")}:00`;
 
-export default function MarketPage() {
+export default function MarketSection({ embedded = false }: { embedded?: boolean }) {
   const market = useApi(fetchMarket);
   const opt = useApi(fetchOptimization);
   const [day, setDay] = useState<"today" | "tomorrow" | null>(null);
@@ -44,8 +44,10 @@ export default function MarketPage() {
           <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-primary">
             <CandlestickChart className="h-3.5 w-3.5" /> Market Integration
           </div>
+          {!embedded && (<>
           <h1 className="font-display text-4xl font-bold tracking-tight text-primary md:text-5xl">IEX Market</h1>
           <p className="mt-2 max-w-2xl text-lg text-on-surface-variant">Day-Ahead (DAM) and Real-Time (RTM) prices by hour, and when SOLIX plans to sell your surplus.</p>
+          </>)}
         </div>
         <div className="flex rounded-lg bg-surface-container-low p-1">
           {(["today", "tomorrow"] as const).map((d) => (

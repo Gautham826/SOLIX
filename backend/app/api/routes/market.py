@@ -22,7 +22,7 @@ def market(db: Session = Depends(get_db), user: User = Depends(get_current_user)
     low = min(blocks, key=lambda b: b["dam"])
     return {
         "sample_data": True,
-        "note": "Indicative sample prices shaped like IEX DAM/RTM patterns. Live IEX data needs a member/partner API.",
+        "note": "Fixed reference prices shaped like typical IEX DAM/RTM patterns (weekends 5% lower). Live IEX data needs a member/partner API.",
         "date": today.isoformat(),
         "today": blocks, "tomorrow": tomorrow,
         "avg_dam": round(sum(b["dam"] for b in blocks) / 24, 2),

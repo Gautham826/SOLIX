@@ -124,7 +124,7 @@ export function LiveDot({ className }: { className?: string }) {
 export function ErrorNote({ message }: { message: string }) {
   if (/not enough meter data/i.test(message)) {
     return (
-      <a href="/ingestion"
+      <a href="/settings?tab=data"
         className="flex items-center gap-3 rounded-xl border border-secondary/30 bg-secondary/10 px-4 py-3 text-sm text-secondary hover:bg-secondary/15">
         {message} Go to Data Ingestion →
       </a>
