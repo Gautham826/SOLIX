@@ -46,7 +46,7 @@ function useDay(hour: number) {
 
 // ---------- Content from the SOLIX PPT ----------
 const offers = [
-  { icon: BrainCircuit, title: "AI-Powered Forecasting", body: "Accurate solar generation and energy demand forecasting using ML models (Prophet + LSTM)." },
+  { icon: BrainCircuit, title: "AI-Powered Forecasting", body: "Accurate solar generation and energy demand forecasting using Prophet, trained on your own meter data and adjusted for live weather." },
   { icon: Settings2, title: "Intelligent Optimization", body: "AI-driven decisions for self-consumption, battery usage and energy export to reduce costs." },
   { icon: CandlestickChart, title: "Market Integration", body: "Enables participation in IEX DAM/RTM markets through optimized bidding strategies." },
   { icon: ShieldCheck, title: "Policy Automation", body: "Automates net-metering calculations and ensures compliance with TNEB policies." },
@@ -70,7 +70,7 @@ const features = [
   { icon: Leaf, title: "Sustainability Tracking", body: "Tracks carbon footprint reduction and renewable energy contribution." },
 ];
 const stack = [
-  ["Time-Series Optimized", "Prophet + LSTM for accurate energy forecasting"],
+  ["Time-Series Optimized", "Prophet models trained per user, accuracy measured on held-out data"],
   ["Right Optimisation Fit", "LP (PuLP / OR-Tools) for cost & scheduling decisions"],
   ["Scalable Stack", "FastAPI + Docker + PostgreSQL, cloud-ready"],
   ["Retrofit Ready", "Works on existing data, no hardware needed"],
@@ -233,7 +233,7 @@ export default function LandingPage() {
             <div className="rounded-3xl bg-[#06122c] p-6 text-white">
               <p className="text-xs font-semibold tracking-[0.14em] text-[#4ae176]">WITH SOLIX</p>
               {[[Database, "Same meter data", "TNEB bills and smart meter logs, uploaded as CSV"],
-                [BrainCircuit, "AI forecasting (Prophet + LSTM)", "Hourly demand and solar generation prediction"],
+                [BrainCircuit, "AI forecasting (Prophet)", "Hourly demand and solar generation prediction"],
                 [Cpu, "Optimisation engine (IEX + net metering)", "Suggests DAM/RTM bids and smart net-metering actions"],
                 [Home, "Smart actions: sell, store, use", "Calculates credits, losses and the best usage strategy"]].map(([I, a, b]: any) => (
                 <div key={a} className="mt-4 flex gap-4 rounded-2xl bg-white/[0.06] p-4">
