@@ -1,238 +1,226 @@
 "use client";
 import Link from "next/link";
+import { ArrowRight, BrainCircuit, Clock, Leaf, PiggyBank, IndianRupee, Gauge, PlugZap } from "lucide-react";
+import { Area, AreaChart, Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import {
-  Sun, Home, Send, IndianRupee, PiggyBank, BatteryCharging, Network, History, BrainCircuit,
-} from "lucide-react";
-import {
-  AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend,
-} from "recharts";
-import {
-  fetchSurplus, fetchMeterData, fetchRecommendations, fetchHourlyForecast, fetchOptimization, fetchDaily, fetchAccuracy,
+  fetchSurplus, fetchRecommendations, fetchHourlyForecast, fetchOptimization, fetchDaily, fetchAccuracy, fetchSettings,
+  type ScheduleRow,
 } from "@/lib/api";
 import { useApi, fmt, inr } from "@/lib/useApi";
-import { GlassCard, StatCard, LiveDot, ErrorNote, Empty, chartColors } from "@/components/sx/ui";
+import { GlassCard, ErrorNote, Empty, chartColors } from "@/components/sx/ui";
+import EnergyFlowScene from "@/components/dashboard/EnergyFlowScene";
 
 const axis = { fontSize: 11, fill: chartColors.axis };
+const tip = { background: "#0b1a3a", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 12 };
+
+// One colour per optimiser decision, used by the day ribbon.
+const ACTIONS: { key: string; label: string; color: string; test: (a: string) => boolean }[] = [
+  { key: "sell", label: "Sell", color: "#4ae176", test: (a) => a.startsWith("Sell") },
+  { key: "store", label: "Charge battery", color: "#fec300", test: (a) => a.startsWith("Store") },
+  { key: "battery", label: "Home on battery", color: "#f5a623", test: (a) => a.startsWith("Run home on battery") },
+  { key: "solar", label: "Home on solar", color: "#4d8eff", test: (a) => a === "Run home on solar" },
+  { key: "grid", label: "Grid supply", color: "#2d3954", test: () => true },
+];
+const actionOf = (r: ScheduleRow) => ACTIONS.find((x) => x.test(r.action))!;
+
+function greeting() {
+  const h = new Date().getHours();
+  return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+}
 
 export default function DashboardPage() {
   const surplus = useApi(fetchSurplus);
-  const meter = useApi(() => fetchMeterData(48));
   const recs = useApi(fetchRecommendations);
   const hourly = useApi(fetchHourlyForecast);
   const opt = useApi(fetchOptimization);
   const daily = useApi(() => fetchDaily(14));
   const acc = useApi(fetchAccuracy);
+  const settings = useApi(fetchSettings);
 
   const s = surplus.data;
   const hasData = !!s?.date;
-  const selfShare = s && s.solar_generated ? (s.self_consumption / s.solar_generated) * 100 : 0;
-  const exportShare = s && s.solar_generated ? (s.exported / s.solar_generated) * 100 : 0;
-
-  const rows = meter.data ?? [];
-  const latestDay = rows[0]?.timestamp.slice(0, 10);
-  const flow = rows
-    .filter((r) => r.timestamp.startsWith(latestDay ?? ""))
-    .sort((a, b) => a.timestamp.localeCompare(b.timestamp))
-    .map((r) => ({ time: r.timestamp.slice(11, 16), solar: r.solar_generation_kwh, load: r.consumption_kwh }));
+  const name = settings.data?.profile.name?.split(" ")[0];
+  const o = opt.data;
+  const soc = o ? (o.battery.start_soc_kwh / Math.max(o.battery.capacity_kwh, 0.01)) * 100 : 0;
+  const selfSuff = s && s.consumed ? Math.min(100, (s.self_consumption / s.consumed) * 100) : 0;
+  const co2 = s ? s.solar_generated * 0.82 : 0;
 
   const fc = (hourly.data ?? []).map((h) => ({ hour: h.hour, solar: h.predicted_solar, load: h.predicted_load }));
-  const plan = opt.data?.plan;
-  const revenue = (daily.data ?? []).map((d) => ({ day: d.date.slice(5), savings: d.savings, revenue: d.revenue }));
+  const schedule = o?.schedule ?? [];
+  const revenue = (daily.data ?? []).map((d) => ({ day: d.date.slice(8), value: Math.round(d.savings + d.revenue) }));
+  const usedActions = ACTIONS.filter((a) => schedule.some((r) => actionOf(r).key === a.key));
 
   return (
     <>
-      <section className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+      {/* Greeting */}
+      <section className="flex flex-col justify-between gap-3 md:flex-row md:items-end">
         <div>
-          <h1 className="font-display text-4xl font-bold tracking-tight text-primary md:text-5xl">System Performance</h1>
-          <p className="mt-1 text-lg text-on-surface-variant">
-            {hasData ? `Latest meter day: ${s!.date}` : "Real-time solar harvesting and distribution intelligence."}
+          <p className="text-sm font-medium uppercase tracking-[0.2em] text-secondary" suppressHydrationWarning>{greeting()}{name ? `, ${name}` : ""}</p>
+          <h1 className="mt-2 font-display text-4xl font-bold tracking-tight text-white md:text-5xl">
+            {hasData ? <>Your roof made <span className="text-sun-gradient">{fmt(s!.solar_generated)} kWh</span></> : "Your rooftop, live"}
+          </h1>
+          <p className="mt-2 text-on-surface-variant">
+            {hasData ? `Latest meter day ${s!.date} · you kept ${inr(s!.savings)} and earned ${inr(s!.export_revenue_estimate)}` : "Upload meter data to bring the scene to life."}
           </p>
         </div>
-        <div className="flex w-fit items-center gap-2 rounded-lg border border-white/5 bg-surface-container-high px-4 py-2">
-          <LiveDot />
-          <span className="text-sm font-semibold tracking-wider text-tertiary">LIVE GRID CONNECTED</span>
-        </div>
+        {acc.data?.accuracy != null && (
+          <div className="flex w-fit items-center gap-2 rounded-full border border-tertiary/30 bg-tertiary/10 px-4 py-2 text-sm font-medium text-tertiary">
+            <BrainCircuit className="h-4 w-4" /> {acc.data.model} · {acc.data.accuracy}% accurate
+          </div>
+        )}
       </section>
 
       {surplus.error && <ErrorNote message={surplus.error} />}
-      {!surplus.loading && !surplus.error && !hasData && (
-        <ErrorNote message="Not enough meter data yet. Upload a CSV to light up this dashboard." />
-      )}
+      {!surplus.loading && !surplus.error && !hasData && <ErrorNote message="Not enough meter data yet. Upload a CSV to light up this dashboard." />}
 
-      {/* PPT dashboard cards + Today's Savings */}
-      <section className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-5">
-        <StatCard icon={Sun} tone="secondary" label="Solar Generation" value={fmt(s?.solar_generated)} unit="kWh" badge="Today" loading={surplus.loading} />
-        <StatCard icon={Home} tone="primary" label="Self Consumption" value={fmt(s?.self_consumption)} unit="kWh"
-          badge={`${fmt(selfShare, 0)}%`} progress={selfShare} loading={surplus.loading} />
-        <StatCard icon={Send} tone="tertiary" label="Exported Energy" value={fmt(s?.exported)} unit="kWh"
-          badge={`${fmt(exportShare, 0)}%`} progress={exportShare} loading={surplus.loading} />
-        <StatCard icon={IndianRupee} tone="amber" label="Estimated Revenue" value={inr(s?.export_revenue_estimate)}
-          footer={s ? `Best of net metering ${inr(s.net_metering_value)} / IEX ${inr(s.iex_value)}` : undefined} loading={surplus.loading} />
-        <StatCard icon={PiggyBank} tone="tertiary" label="Today's Savings" value={inr(s?.savings)}
-          footer="Grid power you didn't have to buy" loading={surplus.loading} />
+      {/* Living rooftop scene */}
+      <section className="glass-card overflow-hidden rounded-3xl p-2">
+        <div className="aspect-[1000/380] w-full">
+          <EnergyFlowScene
+            solar={s?.solar_generated ?? 0}
+            home={s?.self_consumption ?? 0}
+            battery={o?.plan.store_kwh ?? 0}
+            exported={s?.exported ?? 0}
+            imported={s?.grid_import ?? 0}
+            socPct={soc}
+          />
+        </div>
       </section>
 
-      {/* Forecast + Optimization plan (PPT slide 2) */}
+      {/* Money + impact strip */}
+      <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <Metric icon={PiggyBank} color="text-tertiary" label="Saved today" value={inr(s?.savings)} note="Grid power you didn't buy" loading={surplus.loading} />
+        <Metric icon={IndianRupee} color="text-secondary" label="Earned today" value={inr(s?.export_revenue_estimate)}
+          note={s ? `Net metering ${inr(s.net_metering_value)} · IEX ${inr(s.iex_value)}` : ""} loading={surplus.loading} />
+        <Metric icon={Gauge} color="text-primary" label="Self-sufficiency" value={`${fmt(selfSuff, 0)}%`} note="Of your usage came from your roof" loading={surplus.loading} />
+        <Metric icon={Leaf} color="text-tertiary" label="CO₂ avoided" value={`${fmt(co2, 1)} kg`} note="vs. buying from the grid" loading={surplus.loading} />
+      </section>
+
+      {/* Next 24h: forecast + day ribbon, and actions */}
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <GlassCard className="p-6 lg:col-span-2">
-          <div className="mb-4 flex items-center justify-between">
+          <div className="mb-2 flex items-start justify-between gap-4">
             <div>
-              <h2 className="font-display text-2xl font-semibold">Generation Forecast (Next 24h)</h2>
-              <p className="text-sm text-on-surface-variant">
-                {acc.data ? `${acc.data.model}${acc.data.accuracy !== null ? ` · ${acc.data.accuracy}% measured accuracy` : ""}` : "AI forecast"}
-              </p>
+              <h2 className="font-display text-2xl font-semibold">Next 24 hours</h2>
+              <p className="text-sm text-on-surface-variant">What the sun will give, and what SOLIX will do with it</p>
             </div>
-            <Link href="/forecast" className="text-sm font-semibold text-primary hover:underline">Details →</Link>
+            <Link href="/forecast" className="flex items-center gap-1 text-sm font-medium text-primary hover:underline">Forecast <ArrowRight className="h-4 w-4" /></Link>
           </div>
-          <div className="h-64">
+          <div className="h-48">
             {fc.length ? (
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={fc}>
+                <AreaChart data={fc} margin={{ left: 0, right: 0, top: 8 }}>
                   <defs>
-                    <linearGradient id="gS" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor={chartColors.solar} stopOpacity={0.4} />
-                      <stop offset="95%" stopColor={chartColors.solar} stopOpacity={0} />
+                    <linearGradient id="dSun" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor={chartColors.solar} stopOpacity={0.55} />
+                      <stop offset="100%" stopColor={chartColors.solar} stopOpacity={0} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid stroke={chartColors.grid} vertical={false} />
-                  <XAxis dataKey="hour" tick={axis} axisLine={false} tickLine={false} interval={3} />
-                  <YAxis tick={axis} axisLine={false} tickLine={false} width={32} unit="" />
-                  <Tooltip />
-                  <Legend wrapperStyle={{ fontSize: 12 }} />
-                  <Area type="monotone" dataKey="solar" name="Solar (kWh)" stroke={chartColors.solar} strokeWidth={3} fill="url(#gS)" />
-                  <Area type="monotone" dataKey="load" name="Demand (kWh)" stroke={chartColors.load} strokeWidth={2} strokeDasharray="6 4" fill="none" />
+                  <XAxis dataKey="hour" hide />
+                  <YAxis hide />
+                  <Tooltip contentStyle={tip} />
+                  <Area type="monotone" dataKey="solar" name="Solar kWh" stroke={chartColors.solar} strokeWidth={3} fill="url(#dSun)" />
+                  <Area type="monotone" dataKey="load" name="Demand kWh" stroke={chartColors.load} strokeWidth={2} strokeDasharray="6 4" fill="none" />
                 </AreaChart>
               </ResponsiveContainer>
             ) : (
               <Empty>{hourly.loading ? "Training the forecast…" : hourly.error ?? "No forecast yet."}</Empty>
             )}
           </div>
-        </GlassCard>
 
-        <GlassCard className="flex flex-col p-6">
-          <h2 className="font-display text-2xl font-semibold">Optimization Plan</h2>
-          <p className="text-sm text-on-surface-variant">Next 24 hours · {opt.data?.solver ?? "OR-Tools"}</p>
-          <div className="mt-5 flex-1 space-y-3">
-            <PlanRow icon={<Home className="h-5 w-5 text-primary" />} label="Use for self-consumption" kwh={plan?.use_kwh} loading={opt.loading} />
-            <PlanRow icon={<BatteryCharging className="h-5 w-5 text-secondary" />} label="Store in battery" kwh={plan?.store_kwh} loading={opt.loading} />
-            <PlanRow icon={<Network className="h-5 w-5 text-tertiary" />} label="Sell (IEX / net metering)" kwh={plan?.sell_kwh} loading={opt.loading} />
-          </div>
-          {opt.data && (
-            <div className="mt-4 rounded-xl bg-tertiary/10 px-4 py-3 text-sm text-tertiary">
-              Saves {inr(opt.data.totals.savings)} vs. no optimisation
+          {/* Day ribbon: one block per hour, coloured by the optimiser's decision */}
+          {schedule.length > 0 && (
+            <>
+              <div className="mt-3 flex h-10 overflow-hidden rounded-xl border border-white/10">
+                {schedule.map((r) => (
+                  <div key={r.time} title={`${r.hour} · ${r.action}`} className="relative flex-1 border-r border-[#06122c]/60 transition-all hover:brightness-125"
+                    style={{ background: actionOf(r).color }}>
+                    {r.peak && <span className="absolute inset-x-0 top-0 h-1 bg-[#ff6b6b]" />}
+                  </div>
+                ))}
+              </div>
+              <div className="mt-1 flex justify-between text-[11px] text-on-surface-variant">
+                {schedule.filter((_, i) => i % 4 === 0).map((r) => <span key={r.time}>{r.hour}</span>)}
+              </div>
+              <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-on-surface-variant">
+                {usedActions.map((a) => (
+                  <span key={a.key} className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: a.color }} />{a.label}</span>
+                ))}
+                <span className="flex items-center gap-1.5"><span className="h-1 w-3 rounded bg-[#ff6b6b]" />Peak tariff</span>
+              </div>
+            </>
+          )}
+          {o && (
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-tertiary/10 px-4 py-3">
+              <span className="text-sm text-tertiary">This plan saves <b className="font-semibold">{inr(o.totals.savings)}</b> vs. doing nothing · {o.solver}</span>
+              <Link href="/optimize" className="text-sm font-medium text-tertiary hover:underline">See the hourly plan →</Link>
             </div>
           )}
-          <Link href="/optimize" className="mt-4 rounded-lg border border-primary/20 py-2 text-center text-sm font-semibold text-primary hover:bg-primary/10">
-            View full schedule
-          </Link>
-        </GlassCard>
-      </section>
-
-      {/* Revenue trend + action queue */}
-      <section className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <GlassCard className="p-6 lg:col-span-2">
-          <h2 className="font-display text-2xl font-semibold">Revenue Trend</h2>
-          <p className="mb-4 text-sm text-on-surface-variant">Daily savings and export value, last 14 days</p>
-          <div className="h-60">
-            {revenue.length ? (
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={revenue}>
-                  <CartesianGrid stroke={chartColors.grid} vertical={false} />
-                  <XAxis dataKey="day" tick={axis} axisLine={false} tickLine={false} />
-                  <YAxis tick={axis} axisLine={false} tickLine={false} width={40} />
-                  <Tooltip cursor={{ fill: "rgba(255,255,255,0.04)" }} formatter={(v: number) => `₹${Math.round(v)}`} />
-                  <Legend wrapperStyle={{ fontSize: 12 }} />
-                  <Bar dataKey="savings" stackId="a" name="Savings (₹)" fill="#4d8eff" />
-                  <Bar dataKey="revenue" stackId="a" name="Export value (₹)" fill={chartColors.surplus} radius={[6, 6, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            ) : (
-              <Empty>{daily.loading ? "Loading…" : "Upload meter data to see your revenue trend."}</Empty>
-            )}
-          </div>
         </GlassCard>
 
         <GlassCard className="flex flex-col p-6">
-          <div className="mb-4 flex items-center gap-3">
-            <History className="h-5 w-5 text-secondary" />
-            <h2 className="font-display text-2xl font-semibold">Smart Actions</h2>
-          </div>
-          <div className="flex-1 space-y-4">
-            {(recs.data ?? []).slice(0, 4).map((r, i) => (
-              <div key={r.id} className="flex items-start gap-3">
-                <div className={`h-8 w-1 shrink-0 rounded-full ${["bg-secondary", "bg-primary", "bg-tertiary", "bg-primary-container"][i % 4]}`} />
-                <div>
-                  <p className="text-sm font-semibold text-on-surface">{r.recommendation}</p>
-                  <p className="text-xs text-on-surface-variant">saves {inr(r.saving_amount)}</p>
+          <h2 className="font-display text-2xl font-semibold">Do this next</h2>
+          <p className="text-sm text-on-surface-variant">Ranked by how much they save</p>
+          <div className="mt-4 flex-1 space-y-3">
+            {(recs.data ?? []).slice(0, 3).map((r, i) => (
+              <div key={r.id ?? i} className="rounded-2xl border border-white/10 bg-surface-container-low p-4">
+                <div className="flex items-center justify-between">
+                  <span className={`text-[11px] font-semibold uppercase tracking-widest ${i === 0 ? "text-secondary" : "text-on-surface-variant"}`}>
+                    {i === 0 ? "Top pick" : `#${i + 1}`}
+                  </span>
+                  <span className="font-display text-lg font-medium text-tertiary">{inr(r.saving_amount)}</span>
                 </div>
+                <p className="mt-1 text-sm text-on-surface">{r.recommendation}</p>
+                {r.action_time && <p className="mt-2 flex items-center gap-1 text-xs text-on-surface-variant"><Clock className="h-3.5 w-3.5" />{r.action_time}</p>}
               </div>
             ))}
-            {recs.loading && <p className="text-sm text-on-surface-variant">Loading…</p>}
+            {recs.loading && <p className="text-sm text-on-surface-variant">Working out your best moves…</p>}
           </div>
-          <Link href="/recommendations" className="mt-6 rounded-lg border border-primary/20 py-2 text-center text-sm font-semibold text-primary hover:bg-primary/10">
-            All recommendations
-          </Link>
+          <Link href="/recommendations" className="mt-4 rounded-xl border border-primary/20 py-2.5 text-center text-sm font-medium text-primary hover:bg-primary/10">All actions</Link>
         </GlassCard>
       </section>
 
-      {/* Actual flow + pipeline */}
-      <section className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <GlassCard className="p-6 lg:col-span-2">
-          <h2 className="font-display text-2xl font-semibold">Today&apos;s Energy Flow</h2>
-          <p className="mb-4 text-sm text-on-surface-variant">{latestDay ? `Metered hourly readings · ${latestDay}` : "Metered hourly readings"}</p>
-          <div className="h-60">
-            {flow.length ? (
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={flow}>
-                  <CartesianGrid stroke={chartColors.grid} vertical={false} />
-                  <XAxis dataKey="time" tick={axis} axisLine={false} tickLine={false} interval={3} />
-                  <YAxis tick={axis} axisLine={false} tickLine={false} width={32} />
-                  <Tooltip />
-                  <Area type="monotone" dataKey="solar" name="Solar (kWh)" stroke={chartColors.solar} strokeWidth={3} fill="rgba(254,195,0,0.15)" />
-                  <Area type="monotone" dataKey="load" name="Usage (kWh)" stroke={chartColors.load} strokeWidth={2} fill="rgba(173,198,255,0.1)" />
-                </AreaChart>
-              </ResponsiveContainer>
-            ) : (
-              <Empty>{meter.loading ? "Loading meter data…" : "No meter readings yet."}</Empty>
-            )}
-          </div>
-        </GlassCard>
-
-        <GlassCard className="flex flex-col justify-between p-6">
+      {/* Two-week earnings */}
+      <GlassCard className="p-6">
+        <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h2 className="font-display text-2xl font-semibold">AI Pipeline</h2>
-            <p className="text-sm text-on-surface-variant">How SOLIX decides</p>
+            <h2 className="font-display text-2xl font-semibold">Last 14 days</h2>
+            <p className="text-sm text-on-surface-variant">Savings + export value per day</p>
           </div>
-          <ol className="mt-4 space-y-3">
-            {[
-              ["Meter data", `${acc.data?.trained_on_hours ?? "—"} hourly readings`, "text-primary"],
-              ["Weather", "Open-Meteo cloud cover", "text-secondary"],
-              ["Forecast", acc.data?.model ?? "Prophet", "text-primary"],
-              ["Optimise", opt.data?.solver ?? "OR-Tools LP", "text-secondary"],
-              ["Act", "Use · Store · Sell", "text-tertiary"],
-            ].map(([a, b, c], i) => (
-              <li key={a} className="flex items-center gap-3">
-                <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-surface-container-highest text-xs font-semibold ${c}`}>{i + 1}</span>
-                <div>
-                  <p className="text-sm font-semibold">{a}</p>
-                  <p className="text-xs text-on-surface-variant">{b}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-          <div className="mt-4 flex items-center gap-2 text-xs text-on-surface-variant"><BrainCircuit className="h-4 w-4 text-primary" /> Re-trains whenever you upload new data.</div>
-        </GlassCard>
-      </section>
+          {revenue.length > 0 && (
+            <p className="flex items-center gap-2 text-sm text-on-surface-variant"><PlugZap className="h-4 w-4 text-secondary" />
+              Total <span className="font-display text-xl font-medium text-secondary">₹{revenue.reduce((a, b) => a + b.value, 0).toLocaleString("en-IN")}</span>
+            </p>
+          )}
+        </div>
+        <div className="mt-4 h-40">
+          {revenue.length ? (
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={revenue}>
+                <XAxis dataKey="day" tick={axis} axisLine={false} tickLine={false} />
+                <Tooltip cursor={{ fill: "rgba(255,255,255,0.04)" }} formatter={(v: number) => `₹${v}`} contentStyle={tip} />
+                <Bar dataKey="value" name="₹ / day" fill={chartColors.solar} radius={[8, 8, 2, 2]} />
+              </BarChart>
+            </ResponsiveContainer>
+          ) : (
+            <Empty>{daily.loading ? "Loading…" : "Upload meter data to see your earnings."}</Empty>
+          )}
+        </div>
+      </GlassCard>
     </>
   );
 }
 
-function PlanRow({ icon, label, kwh, loading }: { icon: React.ReactNode; label: string; kwh?: number; loading: boolean }) {
+function Metric({ icon: Icon, color, label, value, note, loading }: {
+  icon: React.ElementType; color: string; label: string; value: string; note: string; loading: boolean;
+}) {
   return (
-    <div className="flex items-center gap-3 rounded-xl border border-white/5 bg-surface-container-low p-3">
-      <div className="rounded-lg bg-surface-container-highest p-2">{icon}</div>
-      <span className="flex-1 text-sm">{label}</span>
-      <span className="font-display text-lg font-medium">{loading ? "…" : `${fmt(kwh)} kWh`}</span>
+    <div className="glass-card rounded-2xl p-5">
+      <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-on-surface-variant">
+        <Icon className={`h-4 w-4 ${color}`} />{label}
+      </div>
+      {loading ? <div className="mt-3 h-9 w-24 animate-pulse rounded-lg bg-white/10" /> : <p className={`mt-2 font-display text-3xl font-medium ${color}`}>{value}</p>}
+      <p className="mt-1 text-xs text-on-surface-variant">{note}</p>
     </div>
   );
 }
