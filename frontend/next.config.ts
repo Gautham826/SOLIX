@@ -16,7 +16,6 @@ const nextConfig: NextConfig = {
       { source: "/market", destination: "/sell?tab=market", permanent: false },
       { source: "/analytics", destination: "/insights", permanent: false },
       { source: "/reports", destination: "/insights?tab=reports", permanent: false },
-      { source: "/ingestion", destination: "/settings?tab=data", permanent: false },
     ];
   },
 };

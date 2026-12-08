@@ -23,7 +23,7 @@ Built by **Team NexaGrid**.
 
 The demo account already holds **90 days of hourly meter data** (a 5 kW home system), so every
 page shows real results straight away. You can also **register your own account** and upload
-`backend/sample_meter_data_90days.csv` on the **Data Ingestion** page.
+`backend/sample_meter_data_90days.csv` (also downloadable on the page) on the **Data Ingestion** page.
 
 > The backend runs on Render's free plan. It sleeps after 15 minutes without visits, so the
 > **first** request can take about a minute. After that it is fast.
@@ -39,7 +39,8 @@ page shows real results straight away. You can also **register your own account*
 | Energy Plan | Hour-by-hour plan from the optimiser (use, store, sell, buy) and the recommended actions for your role |
 | Sell & Earn | Surplus analysis, net metering vs IEX, and IEX Day-Ahead / Real-Time price curves |
 | Insights | 90-day analytics, CO₂ and trees equivalent, and weekly / monthly reports (CSV, print to PDF) |
-| Settings | Location, tariff, battery and profile, plus meter CSV upload |
+| Data Ingestion | Upload hourly meter CSVs (sample file included); shows storage, forecast training and surplus results with charts |
+| Settings | Location, tariff, battery and profile |
 
 ## 🧠 How the AI works
 

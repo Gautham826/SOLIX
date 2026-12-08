@@ -38,3 +38,18 @@ def day_ahead(db: Session, user: User) -> dict:
     result = {"forecast": fc, "optimization": opt, "recommendations": recs, "model": models, "settings": settings}
     _cache[user.id] = (key, time.time(), result)
     return result
+
+
+def warm_up(user_id: int) -> None:
+    """Train the forecast and build the plan in the background (after an upload or at startup),
+    so the pages open instantly instead of each one waiting for training."""
+    from app.core.database import SessionLocal
+    db = SessionLocal()
+    try:
+        user = db.get(User, user_id)
+        if user is not None and len(load_series(db, user_id)) >= 24:
+            day_ahead(db, user)
+    except Exception:  # warm-up is best effort; the next request trains normally
+        pass
+    finally:
+        db.close()

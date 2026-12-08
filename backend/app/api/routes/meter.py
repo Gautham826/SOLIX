@@ -2,7 +2,7 @@ import csv
 import io
 from datetime import datetime
 
-from fastapi import APIRouter, Depends, File, UploadFile
+from fastapi import APIRouter, BackgroundTasks, Depends, File, UploadFile
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
@@ -10,36 +10,42 @@ from app.core.deps import get_current_user
 from app.models.meter import MeterData
 from app.models.user import User
 from app.services.data import NET_METERING_BANKING_LOSS, daily_totals, get_settings, load_series
+from app.services.engine import warm_up
 from app.services.market import export_price
 
 router = APIRouter(prefix="/meter", tags=["Meter Data"])
 
 
 @router.post("/upload-csv")
-async def upload_csv(file: UploadFile = File(...), db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+async def upload_csv(background: BackgroundTasks, file: UploadFile = File(...), db: Session = Depends(get_db),
+                     user: User = Depends(get_current_user)):
     content = await file.read()
     try:
         reader = csv.DictReader(io.StringIO(content.decode("utf-8-sig")))
     except UnicodeDecodeError:
         return {"message": "Error: the file is not a UTF-8 CSV", "inserted": 0, "skipped": 0}
     existing = {r[0].replace(tzinfo=None) for r in db.query(MeterData.timestamp).filter(MeterData.user_id == user.id).all()}
-    inserted = skipped = duplicates = 0
+    rows, skipped, duplicates = [], 0, 0
     for row in reader:
         try:
             ts = datetime.fromisoformat(row["timestamp"].strip())
             if ts in existing:
                 duplicates += 1
                 continue
-            db.add(MeterData(
-                user_id=user.id, timestamp=ts,
-                consumption_kwh=float(row["consumption_kwh"].strip()),
-                solar_generation_kwh=float((row.get("solar_generation_kwh") or "0").strip() or 0),
-            ))
+            rows.append({
+                "user_id": user.id, "timestamp": ts,
+                "consumption_kwh": float(row["consumption_kwh"].strip()),
+                "solar_generation_kwh": float((row.get("solar_generation_kwh") or "0").strip() or 0),
+            })
             existing.add(ts)
-            inserted += 1
         except Exception:
             skipped += 1
+    if rows:
+        db.bulk_insert_mappings(MeterData, rows)  # one batch instead of one object per row
     db.commit()
+    inserted = len(rows)
+    if inserted:
+        background.add_task(warm_up, user.id)  # start training now, in the background
     msg = f"{inserted} records uploaded successfully"
     if duplicates:
         msg += f", {duplicates} already stored"

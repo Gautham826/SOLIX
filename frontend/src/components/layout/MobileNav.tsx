@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import { navItems } from "./nav";
 
 const mobileItems = navItems.filter((i) =>
-  ["/dashboard", "/forecast", "/plan", "/sell", "/insights", "/settings"].includes(i.href)
+  ["/dashboard", "/forecast", "/plan", "/sell", "/ingestion", "/settings"].includes(i.href)
 );
 
 export default function MobileNav() {

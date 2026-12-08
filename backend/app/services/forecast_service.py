@@ -8,6 +8,7 @@ and scored on them (100% minus weighted absolute percentage error).
 Fallback: if Prophet isn't installed or there is too little data, a seasonal baseline
 (average of the same hour over the last 14 days) is used, and the response says so.
 """
+import threading
 import logging
 from datetime import datetime, timedelta
 
@@ -30,6 +31,7 @@ MIN_HOURS_ACCURACY = 24 * 7   # a week before we score a holdout
 HOLDOUT_HOURS = 48
 
 _cache: dict = {}
+_train_lock = threading.Lock()
 
 
 class _Baseline:
@@ -53,6 +55,7 @@ class _ProphetModel:
             weekly_seasonality=span_days >= 14,
             yearly_seasonality=span_days >= 365,
             interval_width=0.8,
+            uncertainty_samples=200,  # default 1000 makes every prediction slow
             seasonality_mode="additive",
         )
         self.m.fit(df[["ds", col]].rename(columns={col: "y"}))
@@ -87,6 +90,15 @@ def get_models(df: pd.DataFrame) -> dict:
     key = (len(df), str(df["ds"].iloc[-1]), round(float(df["solar"].sum()), 3), round(float(df["load"].sum()), 3))
     if key in _cache:
         return _cache[key]
+    # One training at a time: requests that arrive meanwhile wait and reuse the result
+    # instead of all training the same model in parallel on a small server.
+    with _train_lock:
+        if key in _cache:
+            return _cache[key]
+        return _train(df, key)
+
+
+def _train(df: pd.DataFrame, key: tuple) -> dict:
 
     night = _night_mask(df)
     solar_m, load_m = _make(df, "solar"), _make(df, "load")

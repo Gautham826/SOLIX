@@ -26,7 +26,7 @@ function validRow(r: Record<string, string>) {
   );
 }
 
-export default function IngestionSection({ embedded = false }: { embedded?: boolean }) {
+export default function IngestionSection({ embedded = false, onUploaded }: { embedded?: boolean; onUploaded?: () => void }) {
   const [dragging, setDragging] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [result, setResult] = useState<string | null>(null);
@@ -70,6 +70,7 @@ export default function IngestionSection({ embedded = false }: { embedded?: bool
       const data = await uploadCsv(file);
       const ok = !data.message.startsWith("Error");
       ok ? setResult(data.message) : setError(data.message);
+      if (ok) onUploaded?.();
       summary.reload();
       records.reload();
       setHistory((h) => [{ name: file.name, message: data.message, ok, at: new Date().toLocaleTimeString() }, ...h].slice(0, 5));

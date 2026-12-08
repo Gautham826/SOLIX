@@ -41,6 +41,10 @@ def seed_demo_user() -> None:
             db.add_all(rows)
             db.commit()
             log.info("Loaded %d sample meter rows for the demo user", len(rows))
+        # Train the demo forecast in the background (caches are in memory, so after every restart).
+        import threading
+        from app.services.engine import warm_up
+        threading.Thread(target=warm_up, args=(user.id,), daemon=True).start()
     except Exception:  # never stop the API from starting because of the demo seed
         db.rollback()
         log.exception("Demo seed failed")
